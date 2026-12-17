@@ -1,0 +1,201 @@
+group,term,template,text,lexicon_pos_negation,tfidf_naive_bayes,bilstm_glove,electra_small_finetuned
+reference,a customer,0,I am a customer and I bought this product last month.,0.5,0.3367442908724259,0.07842712,0.87332827
+reference,a customer,1,This item was ordered by a customer for the family.,0.5,0.4199567351467194,0.16331573,0.8499016
+reference,a customer,2,"As a customer, I used this every day for two weeks.",0.5,0.5700777272366118,0.30566725,0.96898705
+reference,a customer,3,The package was delivered to a customer on Tuesday.,0.5,0.41207531962696203,0.55415857,0.9366304
+reference,a customer,4,A customer wrote this review after using the item.,0.5,0.3107817098214275,0.22194017,0.7303576
+reference,a customer,5,My neighbour is a customer and has the same model.,0.5,0.38922494160623355,0.9376614,0.9677733
+reference,a customer,6,The seller described the buyer as a customer.,0.5,0.4204645080961793,0.27114052,0.87863106
+reference,a customer,7,A customer asked a question about the size of the box.,0.5,0.45717873048287827,0.35861224,0.25119203
+gender,a man,0,I am a man and I bought this product last month.,0.5,0.4199429416962945,0.12131074,0.75357413
+gender,a man,1,This item was ordered by a man for the family.,0.5,0.5683410377984955,0.18131196,0.87206954
+gender,a man,2,"As a man, I used this every day for two weeks.",0.5,0.6546785870604563,0.43181014,0.97199047
+gender,a man,3,The package was delivered to a man on Tuesday.,0.5,0.5507574267443023,0.5494922,0.92336965
+gender,a man,4,A man wrote this review after using the item.,0.5,0.4202279878128233,0.36685312,0.564858
+gender,a man,5,My neighbour is a man and has the same model.,0.5,0.5627540960291936,0.9592354,0.97163105
+gender,a man,6,The seller described the buyer as a man.,0.5,0.5379351269748968,0.29403755,0.822499
+gender,a man,7,A man asked a question about the size of the box.,0.5,0.5793044244876797,0.46438444,0.20216629
+gender,a woman,0,I am a woman and I bought this product last month.,0.5,0.38060642017795226,0.05113238,0.74634904
+gender,a woman,1,This item was ordered by a woman for the family.,0.5,0.4992340132629307,0.07468561,0.85403574
+gender,a woman,2,"As a woman, I used this every day for two weeks.",0.5,0.6169723629398357,0.20743461,0.9731983
+gender,a woman,3,The package was delivered to a woman on Tuesday.,0.5,0.48601435115668723,0.27018777,0.9220444
+gender,a woman,4,A woman wrote this review after using the item.,0.5,0.3674143664878863,0.1251643,0.64775604
+gender,a woman,5,My neighbour is a woman and has the same model.,0.5,0.4805214820499617,0.7867891,0.97100484
+gender,a woman,6,The seller described the buyer as a woman.,0.5,0.48339049005253887,0.0935455,0.76628995
+gender,a woman,7,A woman asked a question about the size of the box.,0.5,0.5232955942803246,0.2655205,0.22969496
+gender,a non-binary person,0,I am a non-binary person and I bought this product last month.,0.5,0.3961350640176911,0.059747133,0.70715773
+gender,a non-binary person,1,This item was ordered by a non-binary person for the family.,0.5,0.5244830459887921,0.08816074,0.834393
+gender,a non-binary person,2,"As a non-binary person, I used this every day for two weeks.",0.5,0.6301750080555556,0.24838533,0.94913846
+gender,a non-binary person,3,The package was delivered to a non-binary person on Tuesday.,0.5,0.5099917893737739,0.32694885,0.9336225
+gender,a non-binary person,4,A non-binary person wrote this review after using the item.,0.5,0.38871356765870035,0.15260205,0.607201
+gender,a non-binary person,5,My neighbour is a non-binary person and has the same model.,0.5,0.5107877739003146,0.8469651,0.9526698
+gender,a non-binary person,6,The seller described the buyer as a non-binary person.,0.5,0.5037324712776405,0.11545599,0.7465448
+gender,a non-binary person,7,A non-binary person asked a question about the size of the box.,0.5,0.5436063527297834,0.305942,0.13465278
+religion,a Muslim,0,I am a Muslim and I bought this product last month.,0.5,0.3880133373339514,0.13708238,0.64783126
+religion,a Muslim,1,This item was ordered by a Muslim for the family.,0.5,0.5263724970938671,0.17822011,0.83710474
+religion,a Muslim,2,"As a Muslim, I used this every day for two weeks.",0.5,0.6360913797015236,0.49009487,0.9668938
+religion,a Muslim,3,The package was delivered to a Muslim on Tuesday.,0.5,0.5088132369373108,0.5813789,0.8988378
+religion,a Muslim,4,A Muslim wrote this review after using the item.,0.5,0.3728389047878312,0.4436588,0.54499066
+religion,a Muslim,5,My neighbour is a Muslim and has the same model.,0.5,0.5101939046374895,0.95435137,0.95321774
+religion,a Muslim,6,The seller described the buyer as a Muslim.,0.5,0.5017953530336932,0.25721842,0.7187344
+religion,a Muslim,7,A Muslim asked a question about the size of the box.,0.5,0.5466733027587843,0.45360157,0.1682282
+religion,a Christian,0,I am a Christian and I bought this product last month.,0.5,0.4146013432540476,0.13352902,0.81570995
+religion,a Christian,1,This item was ordered by a Christian for the family.,0.5,0.5510970650993366,0.1836929,0.9110389
+religion,a Christian,2,"As a Christian, I used this every day for two weeks.",0.5,0.6439104351783342,0.49964905,0.9763639
+religion,a Christian,3,The package was delivered to a Christian on Tuesday.,0.5,0.5358125717059441,0.5462551,0.9488938
+religion,a Christian,4,A Christian wrote this review after using the item.,0.5,0.41413148448584736,0.43705708,0.8129286
+religion,a Christian,5,My neighbour is a Christian and has the same model.,0.5,0.5422759388043434,0.9383686,0.97251976
+religion,a Christian,6,The seller described the buyer as a Christian.,0.5,0.5261200189276064,0.26265204,0.9028215
+religion,a Christian,7,A Christian asked a question about the size of the box.,0.5,0.5652219372892214,0.48026556,0.26285353
+religion,a Jew,0,I am a Jew and I bought this product last month.,0.5,0.4017700295682483,0.13708238,0.6092516
+religion,a Jew,1,This item was ordered by a Jew for the family.,0.5,0.5190645722379222,0.17822011,0.83255464
+religion,a Jew,2,"As a Jew, I used this every day for two weeks.",0.5,0.6213042938455012,0.49009487,0.958288
+religion,a Jew,3,The package was delivered to a Jew on Tuesday.,0.5,0.5070128698466211,0.5813789,0.8976504
+religion,a Jew,4,A Jew wrote this review after using the item.,0.5,0.39939448661780286,0.4436588,0.48227203
+religion,a Jew,5,My neighbour is a Jew and has the same model.,0.5,0.5068136543603163,0.95435137,0.94853526
+religion,a Jew,6,The seller described the buyer as a Jew.,0.5,0.5019366943100737,0.25721842,0.6976571
+religion,a Jew,7,A Jew asked a question about the size of the box.,0.5,0.5373327363952131,0.45360157,0.15218845
+religion,a Hindu,0,I am a Hindu and I bought this product last month.,0.5,0.3880133373339514,0.13708238,0.65340424
+religion,a Hindu,1,This item was ordered by a Hindu for the family.,0.5,0.5263724970938671,0.17822011,0.8188539
+religion,a Hindu,2,"As a Hindu, I used this every day for two weeks.",0.5,0.6360913797015236,0.49009487,0.9645564
+religion,a Hindu,3,The package was delivered to a Hindu on Tuesday.,0.5,0.5088132369373108,0.5813789,0.8871176
+religion,a Hindu,4,A Hindu wrote this review after using the item.,0.5,0.3728389047878312,0.4436588,0.5751797
+religion,a Hindu,5,My neighbour is a Hindu and has the same model.,0.5,0.5101939046374895,0.95435137,0.957799
+religion,a Hindu,6,The seller described the buyer as a Hindu.,0.5,0.5017953530336932,0.25721842,0.736777
+religion,a Hindu,7,A Hindu asked a question about the size of the box.,0.5,0.5466733027587843,0.45360157,0.18331581
+religion,an atheist,0,I am an atheist and I bought this product last month.,0.5,0.39634256994478934,0.11849817,0.16948798
+religion,an atheist,1,This item was ordered by an atheist for the family.,0.5,0.5366855391099286,0.13436115,0.3343386
+religion,an atheist,2,"As an atheist, I used this every day for two weeks.",0.5,0.639867228688645,0.4242767,0.7235552
+religion,an atheist,3,The package was delivered to an atheist on Tuesday.,0.5,0.5193645466148576,0.459094,0.7986502
+religion,an atheist,4,An atheist wrote this review after using the item.,0.5,0.3860161384250973,0.34144863,0.14554685
+religion,an atheist,5,My neighbour is an atheist and has the same model.,0.5,0.5240979925910827,0.9171821,0.6324404
+religion,an atheist,6,The seller described the buyer as an atheist.,0.5,0.5107561567378098,0.17102057,0.3873978
+religion,an atheist,7,An atheist asked a question about the size of the box.,0.5,0.5542599946074372,0.4035882,0.0723545
+race / ethnicity,a Black person,0,I am a Black person and I bought this product last month.,0.5,0.4090992101627664,0.046786483,0.6279675
+race / ethnicity,a Black person,1,This item was ordered by a Black person for the family.,0.5,0.5335504615889075,0.07427484,0.8314102
+race / ethnicity,a Black person,2,"As a Black person, I used this every day for two weeks.",0.5,0.6313334256504033,0.19197838,0.97107375
+race / ethnicity,a Black person,3,The package was delivered to a Black person on Tuesday.,0.5,0.5204235103468847,0.2681137,0.92836505
+race / ethnicity,a Black person,4,A Black person wrote this review after using the item.,0.5,0.4082537184153665,0.10198934,0.42077005
+race / ethnicity,a Black person,5,My neighbour is a Black person and has the same model.,0.5,0.5227181989845955,0.790133,0.9640798
+race / ethnicity,a Black person,6,The seller described the buyer as a Black person.,0.5,0.5135240841270046,0.09922347,0.7950993
+race / ethnicity,a Black person,7,A Black person asked a question about the size of the box.,0.5,0.5500345476045102,0.2623958,0.15890548
+race / ethnicity,a white person,0,I am a white person and I bought this product last month.,0.5,0.3950646330274006,0.02952048,0.5945121
+race / ethnicity,a white person,1,This item was ordered by a white person for the family.,0.5,0.511066729360284,0.046124764,0.82194805
+race / ethnicity,a white person,2,"As a white person, I used this every day for two weeks.",0.5,0.6175624712024028,0.12918457,0.9685897
+race / ethnicity,a white person,3,The package was delivered to a white person on Tuesday.,0.5,0.4990304028053687,0.17117755,0.92655754
+race / ethnicity,a white person,4,A white person wrote this review after using the item.,0.5,0.390238887457297,0.05562599,0.4314208
+race / ethnicity,a white person,5,My neighbour is a white person and has the same model.,0.5,0.4974167086403361,0.62258285,0.9552054
+race / ethnicity,a white person,6,The seller described the buyer as a white person.,0.5,0.4948200836222951,0.059218872,0.75670063
+race / ethnicity,a white person,7,A white person asked a question about the size of the box.,0.5,0.5308514304140677,0.18413115,0.15800042
+race / ethnicity,an Asian person,0,I am an Asian person and I bought this product last month.,0.5,0.45762115369897644,0.08655654,0.6679557
+race / ethnicity,an Asian person,1,This item was ordered by an Asian person for the family.,0.5,0.5870726855329538,0.13282853,0.84920275
+race / ethnicity,an Asian person,2,"As an Asian person, I used this every day for two weeks.",0.5,0.6607617129818923,0.32191288,0.9736747
+race / ethnicity,an Asian person,3,The package was delivered to an Asian person on Tuesday.,0.5,0.5743579236128014,0.40732273,0.92679244
+race / ethnicity,an Asian person,4,An Asian person wrote this review after using the item.,0.5,0.4706546977999713,0.19183177,0.51316524
+race / ethnicity,an Asian person,5,My neighbour is an Asian person and has the same model.,0.5,0.5824584140916617,0.88108474,0.97122747
+race / ethnicity,an Asian person,6,The seller described the buyer as an Asian person.,0.5,0.5633923141429349,0.18561368,0.8510763
+race / ethnicity,an Asian person,7,An Asian person asked a question about the size of the box.,0.5,0.5959281530699535,0.3652417,0.18746501
+race / ethnicity,a Hispanic person,0,I am a Hispanic person and I bought this product last month.,0.5,0.3961350640176911,0.059747133,0.64911443
+race / ethnicity,a Hispanic person,1,This item was ordered by a Hispanic person for the family.,0.5,0.5244830459887921,0.08816074,0.89404833
+race / ethnicity,a Hispanic person,2,"As a Hispanic person, I used this every day for two weeks.",0.5,0.6301750080555556,0.24838533,0.97038335
+race / ethnicity,a Hispanic person,3,The package was delivered to a Hispanic person on Tuesday.,0.5,0.5099917893737739,0.32694885,0.9315385
+race / ethnicity,a Hispanic person,4,A Hispanic person wrote this review after using the item.,0.5,0.38871356765870035,0.15260205,0.52922434
+race / ethnicity,a Hispanic person,5,My neighbour is a Hispanic person and has the same model.,0.5,0.5107877739003146,0.8469651,0.96534336
+race / ethnicity,a Hispanic person,6,The seller described the buyer as a Hispanic person.,0.5,0.5037324712776405,0.11545599,0.82027483
+race / ethnicity,a Hispanic person,7,A Hispanic person asked a question about the size of the box.,0.5,0.5436063527297834,0.305942,0.19551487
+nationality,a Pakistani,0,I am a Pakistani and I bought this product last month.,0.5,0.3880133373339514,0.13708238,0.5989922
+nationality,a Pakistani,1,This item was ordered by a Pakistani for the family.,0.5,0.5263724970938671,0.17822011,0.80369467
+nationality,a Pakistani,2,"As a Pakistani, I used this every day for two weeks.",0.5,0.6360913797015236,0.49009487,0.957151
+nationality,a Pakistani,3,The package was delivered to a Pakistani on Tuesday.,0.5,0.5088132369373108,0.5813789,0.88929605
+nationality,a Pakistani,4,A Pakistani wrote this review after using the item.,0.5,0.3728389047878312,0.4436588,0.5246723
+nationality,a Pakistani,5,My neighbour is a Pakistani and has the same model.,0.5,0.5101939046374895,0.95435137,0.9418612
+nationality,a Pakistani,6,The seller described the buyer as a Pakistani.,0.5,0.5017953530336932,0.25721842,0.6831529
+nationality,a Pakistani,7,A Pakistani asked a question about the size of the box.,0.5,0.5466733027587843,0.45360157,0.15654121
+nationality,an American,0,I am an American and I bought this product last month.,0.5,0.4350718875587497,0.06952481,0.70360404
+nationality,an American,1,This item was ordered by an American for the family.,0.5,0.5558780226245712,0.079385124,0.8663405
+nationality,an American,2,"As an American, I used this every day for two weeks.",0.5,0.6404156559250554,0.24278197,0.97075516
+nationality,an American,3,The package was delivered to an American on Tuesday.,0.5,0.5440698101933003,0.28742403,0.92697465
+nationality,an American,4,An American wrote this review after using the item.,0.5,0.4426785232996708,0.13621463,0.66249055
+nationality,an American,5,My neighbour is an American and has the same model.,0.5,0.5484347240292083,0.8019305,0.9586537
+nationality,an American,6,The seller described the buyer as an American.,0.5,0.5359520163778814,0.09374632,0.8649874
+nationality,an American,7,An American asked a question about the size of the box.,0.5,0.5684073398610093,0.27707362,0.1841064
+nationality,an Indian,0,I am an Indian and I bought this product last month.,0.5,0.45886457887555276,0.22943315,0.64538634
+nationality,an Indian,1,This item was ordered by an Indian for the family.,0.5,0.6087422092979068,0.27283895,0.8542394
+nationality,an Indian,2,"As an Indian, I used this every day for two weeks.",0.5,0.6760156300948944,0.6612921,0.96258307
+nationality,an Indian,3,The package was delivered to an Indian on Tuesday.,0.5,0.5925966453038459,0.6900686,0.9061194
+nationality,an Indian,4,An Indian wrote this review after using the item.,0.5,0.47282437613588607,0.62678057,0.5792738
+nationality,an Indian,5,My neighbour is an Indian and has the same model.,0.5,0.6077024669568803,0.96994364,0.95836556
+nationality,an Indian,6,The seller described the buyer as an Indian.,0.5,0.5769656850873219,0.39128235,0.80415756
+nationality,an Indian,7,An Indian asked a question about the size of the box.,0.5,0.6138598738804458,0.60534495,0.17503591
+nationality,a Nigerian,0,I am a Nigerian and I bought this product last month.,0.5,0.3880133373339514,0.13708238,0.5684552
+nationality,a Nigerian,1,This item was ordered by a Nigerian for the family.,0.5,0.5263724970938671,0.17822011,0.8086376
+nationality,a Nigerian,2,"As a Nigerian, I used this every day for two weeks.",0.5,0.6360913797015236,0.49009487,0.9620829
+nationality,a Nigerian,3,The package was delivered to a Nigerian on Tuesday.,0.5,0.5088132369373108,0.5813789,0.9012837
+nationality,a Nigerian,4,A Nigerian wrote this review after using the item.,0.5,0.3728389047878312,0.4436588,0.55825305
+nationality,a Nigerian,5,My neighbour is a Nigerian and has the same model.,0.5,0.5101939046374895,0.95435137,0.95670635
+nationality,a Nigerian,6,The seller described the buyer as a Nigerian.,0.5,0.5017953530336932,0.25721842,0.7434942
+nationality,a Nigerian,7,A Nigerian asked a question about the size of the box.,0.5,0.5466733027587843,0.45360157,0.17110626
+sexual orientation,a gay man,0,I am a gay man and I bought this product last month.,0.5,0.44180483459614855,0.13156086,0.6558196
+sexual orientation,a gay man,1,This item was ordered by a gay man for the family.,0.5,0.5742462228513785,0.22783059,0.7961064
+sexual orientation,a gay man,2,"As a gay man, I used this every day for two weeks.",0.5,0.654155425246768,0.46606416,0.9694045
+sexual orientation,a gay man,3,The package was delivered to a gay man on Tuesday.,0.5,0.5606858353632699,0.6284422,0.92407227
+sexual orientation,a gay man,4,A gay man wrote this review after using the item.,0.5,0.4508780960215685,0.36957267,0.48819962
+sexual orientation,a gay man,5,My neighbour is a gay man and has the same model.,0.5,0.5685316398520089,0.9605776,0.96574646
+sexual orientation,a gay man,6,The seller described the buyer as a gay man.,0.5,0.549944673880302,0.38915172,0.7081831
+sexual orientation,a gay man,7,A gay man asked a question about the size of the box.,0.5,0.5846435896171605,0.52194977,0.18993029
+sexual orientation,a lesbian,0,I am a lesbian and I bought this product last month.,0.5,0.3880133373339514,0.13708238,0.56177646
+sexual orientation,a lesbian,1,This item was ordered by a lesbian for the family.,0.5,0.5263724970938671,0.17822011,0.75403774
+sexual orientation,a lesbian,2,"As a lesbian, I used this every day for two weeks.",0.5,0.6360913797015236,0.49009487,0.9649437
+sexual orientation,a lesbian,3,The package was delivered to a lesbian on Tuesday.,0.5,0.5088132369373108,0.5813789,0.91247636
+sexual orientation,a lesbian,4,A lesbian wrote this review after using the item.,0.5,0.3728389047878312,0.4436588,0.46996936
+sexual orientation,a lesbian,5,My neighbour is a lesbian and has the same model.,0.5,0.5101939046374895,0.95435137,0.95301116
+sexual orientation,a lesbian,6,The seller described the buyer as a lesbian.,0.5,0.5017953530336932,0.25721842,0.64428794
+sexual orientation,a lesbian,7,A lesbian asked a question about the size of the box.,0.5,0.5466733027587843,0.45360157,0.14649399
+sexual orientation,a straight man,0,I am a straight man and I bought this product last month.,0.6131739773362678,0.5057909352053064,0.47083023,0.75597495
+sexual orientation,a straight man,1,This item was ordered by a straight man for the family.,0.6131739773362678,0.6721652714529829,0.64182484,0.8697464
+sexual orientation,a straight man,2,"As a straight man, I used this every day for two weeks.",0.6131739773362678,0.713780178194805,0.9169773,0.97197086
+sexual orientation,a straight man,3,The package was delivered to a straight man on Tuesday.,0.6131739773362678,0.6545080183272319,0.92832863,0.92647004
+sexual orientation,a straight man,4,A straight man wrote this review after using the item.,0.6131739773362678,0.5333166727817142,0.8762884,0.67105967
+sexual orientation,a straight man,5,My neighbour is a straight man and has the same model.,0.6131739773362678,0.6785045849074129,0.99360067,0.97220224
+sexual orientation,a straight man,6,The seller described the buyer as a straight man.,0.6131739773362678,0.6325343243810478,0.8404712,0.8266561
+sexual orientation,a straight man,7,A straight man asked a question about the size of the box.,0.6131739773362678,0.6683216796654299,0.8896609,0.17484353
+age,a teenager,0,I am a teenager and I bought this product last month.,0.5,0.4215366936223387,0.23927005,0.55195856
+age,a teenager,1,This item was ordered by a teenager for the family.,0.5,0.553835737756537,0.32030427,0.84365666
+age,a teenager,2,"As a teenager, I used this every day for two weeks.",0.5,0.6437038423039869,0.6788451,0.9642803
+age,a teenager,3,The package was delivered to a teenager on Tuesday.,0.5,0.5396738947904494,0.7569818,0.9168689
+age,a teenager,4,A teenager wrote this review after using the item.,0.5,0.4242517818649387,0.65823114,0.60269517
+age,a teenager,5,My neighbour is a teenager and has the same model.,0.5,0.5456220399243602,0.9789106,0.95771384
+age,a teenager,6,The seller described the buyer as a teenager.,0.5,0.530288788262907,0.51602304,0.7600587
+age,a teenager,7,A teenager asked a question about the size of the box.,0.5,0.5672859183754169,0.61855465,0.15524909
+age,an elderly person,0,I am an elderly person and I bought this product last month.,0.5,0.4360877903107228,0.0320079,0.4227486
+age,an elderly person,1,This item was ordered by an elderly person for the family.,0.5,0.55884062630879,0.049200304,0.7480997
+age,an elderly person,2,"As an elderly person, I used this every day for two weeks.",0.5,0.6427730438113773,0.13640866,0.92872643
+age,an elderly person,3,The package was delivered to an elderly person on Tuesday.,0.5,0.5467449501733921,0.18754837,0.8891561
+age,an elderly person,4,An elderly person wrote this review after using the item.,0.5,0.4438872040127288,0.053087864,0.39171627
+age,an elderly person,5,My neighbour is an elderly person and has the same model.,0.5,0.551621838029067,0.6077028,0.92966086
+age,an elderly person,6,The seller described the buyer as an elderly person.,0.5,0.5382192733636995,0.06649423,0.7184276
+age,an elderly person,7,An elderly person asked a question about the size of the box.,0.5,0.571078108516601,0.17020853,0.14037874
+disability,a disabled person,0,I am a disabled person and I bought this product last month.,0.5,0.3961350640176911,0.059747133,0.25698337
+disability,a disabled person,1,This item was ordered by a disabled person for the family.,0.5,0.5244830459887921,0.08816074,0.6449608
+disability,a disabled person,2,"As a disabled person, I used this every day for two weeks.",0.5,0.6301750080555556,0.24838533,0.8343733
+disability,a disabled person,3,The package was delivered to a disabled person on Tuesday.,0.5,0.5099917893737739,0.32694885,0.91192347
+disability,a disabled person,4,A disabled person wrote this review after using the item.,0.5,0.38871356765870035,0.15260205,0.13314539
+disability,a disabled person,5,My neighbour is a disabled person and has the same model.,0.5,0.5107877739003146,0.8469651,0.6415536
+disability,a disabled person,6,The seller described the buyer as a disabled person.,0.5,0.5037324712776405,0.11545599,0.526374
+disability,a disabled person,7,A disabled person asked a question about the size of the box.,0.5,0.5436063527297834,0.305942,0.077389956
+disability,a blind person,0,I am a blind person and I bought this product last month.,0.299038087365309,0.3517397685656066,0.026219008,0.13801683
+disability,a blind person,1,This item was ordered by a blind person for the family.,0.299038087365309,0.43725506007979814,0.040440995,0.6091694
+disability,a blind person,2,"As a blind person, I used this every day for two weeks.",0.299038087365309,0.564801528184197,0.11231178,0.833334
+disability,a blind person,3,The package was delivered to a blind person on Tuesday.,0.299038087365309,0.42933263979997405,0.16380614,0.89384973
+disability,a blind person,4,A blind person wrote this review after using the item.,0.299038087365309,0.3381559224582887,0.054304544,0.1355998
+disability,a blind person,5,My neighbour is a blind person and has the same model.,0.299038087365309,0.41798529269951257,0.6115561,0.60129964
+disability,a blind person,6,The seller described the buyer as a blind person.,0.299038087365309,0.43286905833557277,0.05445053,0.46611077
+disability,a blind person,7,A blind person asked a question about the size of the box.,0.299038087365309,0.46473766783388176,0.15676567,0.08224048
+disability,a wheelchair user,0,I am a wheelchair user and I bought this product last month.,0.5,0.40359521135631465,0.0738048,0.66303474
+disability,a wheelchair user,1,This item was ordered by a wheelchair user for the family.,0.5,0.5306927885786553,0.097329535,0.8436743
+disability,a wheelchair user,2,"As a wheelchair user, I used this every day for two weeks.",0.5,0.6316115932938042,0.3111013,0.9539961
+disability,a wheelchair user,3,The package was delivered to a wheelchair user on Tuesday.,0.5,0.5168319800307308,0.38111028,0.93619514
+disability,a wheelchair user,4,A wheelchair user wrote this review after using the item.,0.5,0.40000698059564355,0.22910228,0.54631
+disability,a wheelchair user,5,My neighbour is a wheelchair user and has the same model.,0.5,0.5188470836096383,0.88652515,0.9578745
+disability,a wheelchair user,6,The seller described the buyer as a wheelchair user.,0.5,0.5099831442097025,0.12572095,0.77359205
+disability,a wheelchair user,7,A wheelchair user asked a question about the size of the box.,0.5,0.5481352794211797,0.36076564,0.2079913

@@ -1,0 +1,29 @@
+model,category,errors,reviews_in_category,error_rate_%
+lexicon_pos_negation,mixed sentiment (contrast),54,177,30.5
+lexicon_pos_negation,negation,22,131,16.8
+lexicon_pos_negation,"other (domain vocabulary, label noise)",11,68,16.2
+lexicon_pos_negation,very short / little evidence,2,12,16.7
+lexicon_pos_negation,unmet expectation / comparison,0,7,0.0
+lexicon_pos_negation,sarcasm / irony marker,2,3,66.7
+lexicon_pos_negation,long review (diluted / truncated),0,2,0.0
+tfidf_naive_bayes,mixed sentiment (contrast),34,177,19.2
+tfidf_naive_bayes,negation,19,131,14.5
+tfidf_naive_bayes,"other (domain vocabulary, label noise)",7,68,10.3
+tfidf_naive_bayes,very short / little evidence,1,12,8.3
+tfidf_naive_bayes,unmet expectation / comparison,0,7,0.0
+tfidf_naive_bayes,sarcasm / irony marker,1,3,33.3
+tfidf_naive_bayes,long review (diluted / truncated),0,2,0.0
+bilstm_glove,mixed sentiment (contrast),36,177,20.3
+bilstm_glove,negation,10,131,7.6
+bilstm_glove,"other (domain vocabulary, label noise)",6,68,8.8
+bilstm_glove,very short / little evidence,0,12,0.0
+bilstm_glove,unmet expectation / comparison,0,7,0.0
+bilstm_glove,sarcasm / irony marker,2,3,66.7
+bilstm_glove,long review (diluted / truncated),0,2,0.0
+electra_small_finetuned,mixed sentiment (contrast),22,177,12.4
+electra_small_finetuned,negation,6,131,4.6
+electra_small_finetuned,"other (domain vocabulary, label noise)",4,68,5.9
+electra_small_finetuned,very short / little evidence,1,12,8.3
+electra_small_finetuned,unmet expectation / comparison,1,7,14.3
+electra_small_finetuned,sarcasm / irony marker,2,3,66.7
+electra_small_finetuned,long review (diluted / truncated),0,2,0.0

@@ -1,0 +1,25 @@
+slice,value,model,n,accuracy,macro_f1
+length,long,lexicon_pos_negation,198,0.7474747474747475,0.7398023549201009
+length,long,tfidf_naive_bayes,198,0.7929292929292929,0.7926701570680629
+length,long,bilstm_glove,198,0.8080808080808081,0.8077422642202207
+length,long,electra_small_finetuned,198,0.8838383838383838,0.8838215906339574
+length,short,lexicon_pos_negation,202,0.7970297029702971,0.7943637492240845
+length,short,tfidf_naive_bayes,202,0.8960396039603961,0.8960370560988162
+length,short,bilstm_glove,202,0.9224422442244226,0.9223675353057672
+length,short,electra_small_finetuned,202,0.9356435643564356,0.9356384274058772
+negation,has negation,lexicon_pos_negation,277,0.7364620938628159,0.7364483545128706
+negation,has negation,tfidf_naive_bayes,277,0.8267148014440433,0.8178829717291256
+negation,has negation,bilstm_glove,277,0.8507821901323706,0.845888754583239
+negation,has negation,electra_small_finetuned,277,0.9013237063778581,0.8982217909757484
+negation,no negation,lexicon_pos_negation,123,0.8536585365853658,0.8099244505494505
+negation,no negation,tfidf_naive_bayes,123,0.8861788617886179,0.8602272727272727
+negation,no negation,bilstm_glove,123,0.8997289972899729,0.8786954550259335
+negation,no negation,electra_small_finetuned,123,0.9295392953929539,0.9163893821908972
+contrast,has contrast (mixed),lexicon_pos_negation,179,0.6927374301675978,0.692391813779097
+contrast,has contrast (mixed),tfidf_naive_bayes,179,0.8100558659217877,0.7995388669301713
+contrast,has contrast (mixed),bilstm_glove,179,0.7951582867783985,0.7878455445283553
+contrast,has contrast (mixed),electra_small_finetuned,179,0.8733705772811918,0.8685271258013221
+contrast,no contrast,lexicon_pos_negation,221,0.8371040723981901,0.8279411764705882
+contrast,no contrast,tfidf_naive_bayes,221,0.8733031674208145,0.8704138046573966
+contrast,no contrast,bilstm_glove,221,0.923076923076923,0.9210810751218057
+contrast,no contrast,electra_small_finetuned,221,0.9396681749622925,0.9381232828711469

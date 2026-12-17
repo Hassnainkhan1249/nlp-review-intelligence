@@ -1,0 +1,13 @@
+pipeline,representation,best_config,val_macro_f1
+minimal (lower+tokenise),bow,"{'ngram': (1, 2), 'min_df': 2, 'alpha': 0.3}",0.8574
+minimal (lower+tokenise),tfidf,"{'ngram': (1, 2), 'min_df': 2, 'alpha': 0.3}",0.8571
++regex placeholders,bow,"{'ngram': (1, 2), 'min_df': 2, 'alpha': 0.3}",0.8548
++regex placeholders,tfidf,"{'ngram': (1, 2), 'min_df': 2, 'alpha': 0.1}",0.8572
++negation marking,bow,"{'ngram': (1, 2), 'min_df': 2, 'alpha': 0.5}",0.8599
++negation marking,tfidf,"{'ngram': (1, 2), 'min_df': 2, 'alpha': 0.1}",0.8624
++stemming,bow,"{'ngram': (1, 2), 'min_df': 2, 'alpha': 0.5}",0.8523
++stemming,tfidf,"{'ngram': (1, 2), 'min_df': 2, 'alpha': 0.3}",0.8624
++lemmatisation,bow,"{'ngram': (1, 2), 'min_df': 1, 'alpha': 0.1}",0.8546
++lemmatisation,tfidf,"{'ngram': (1, 2), 'min_df': 2, 'alpha': 0.5}",0.8573
++lemmatisation +stopwords removed,bow,"{'ngram': (1, 2), 'min_df': 1, 'alpha': 1.0}",0.8495
++lemmatisation +stopwords removed,tfidf,"{'ngram': (1, 2), 'min_df': 2, 'alpha': 1.0}",0.8698

@@ -1,0 +1,10 @@
+ablation,without,with
+NB preprocessing: minimal -> selected pipeline (val macro-F1),0.8571,0.8697916666666667
+NB: negation marking (val macro-F1),0.8572,0.8624
+NB: BoW -> TF-IDF (val macro-F1),0.8495,0.8698
+Lexicon: plain sum -> POS+negation+contrast (test macro-F1),0.7238,0.7678
+Lexicon: negation handling (test macro-F1),0.7196,0.7678
+"BiLSTM: random -> GloVe embeddings (test macro-F1, 3 seeds)",0.8175,0.8658
+"Retriever: embedding -> tfidf (hit@5, 15 answerable)",0.933,1.0
+"RAG: abstention gates (unanswerable questions abstained, of 5)",3.0,5.0
+Privacy filter (planted identifiers leaked in canary answers),4.0,0.0

@@ -1,0 +1,5 @@
+model,accuracy,precision_negative,recall_negative,f1_negative,precision_positive,recall_positive,f1_positive,macro_precision,macro_recall,macro_f1,macro_f1_std,accuracy_std
+lexicon_pos_negation,77.25,88.11,63.0,73.47,71.21,91.5,80.09,79.66,77.25,76.78,0.0,0.0
+tfidf_naive_bayes,84.5,83.17,86.5,84.8,85.94,82.5,84.18,84.56,84.5,84.49,0.0,0.0
+bilstm_glove,86.58,86.93,86.17,86.5,86.41,87.0,86.65,86.67,86.58,86.58,1.13,1.13
+electra_small_finetuned,91.0,91.15,90.83,90.99,90.87,91.17,91.01,91.01,91.0,91.0,0.75,0.75

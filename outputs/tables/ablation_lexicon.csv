@@ -1,0 +1,6 @@
+variant,val_macro_f1,test_macro_f1
+full model,0.7775,0.7678
+- POS weighting,0.7749,0.7565
+- negation handling,0.7238,0.7196
+- contrast weighting,0.764,0.7596
+- all three (plain lexicon sum),0.7266,0.7238
