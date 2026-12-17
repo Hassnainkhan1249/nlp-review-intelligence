@@ -1,0 +1,588 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.1cm,top=2.0cm,bottom=2.3cm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,float,enumitem,microtype,xcolor}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{setspace}
+\setstretch{1.03}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\renewcommand{\topfraction}{0.92}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.85}\setcounter{topnumber}{4}\setcounter{bottomnumber}{3}\setcounter{totalnumber}{6}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}\setlength{\floatsep}{6pt plus 2pt minus 2pt}\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{5pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\footnotesize COMP-441 CCP -- Trustworthy Review Intelligence -- page \thepage}
+\begin{document}
+\begin{titlepage}
+\centering
+\includegraphics[width=0.78\linewidth]{figures/pafiast_logo.png}\\[0.6cm]
+{\large School of Computing Sciences}\\[2.2cm]
+{\large\bfseries COMP-441 Natural Language Processing}\\[0.15cm]
+{\large Complex Computing Problem (CCP)}\\[1.4cm]
+{\Huge\bfseries Trustworthy Review Intelligence}\\[0.6cm]
+{\large\itshape Design, Evaluation and Responsible-AI Analysis of a Sentiment Analysis and Retrieval-Augmented Question Answering System on Amazon Product Reviews}\\[2.2cm]
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|>{\bfseries}l|l|}\hline
+Student & Fatima \\\hline
+Registration No. & B23F0001CS038 \\\hline
+Programme / Batch & BS (Fall 2023) \\\hline
+Instructor & Dr. Arslan Ali Raza \\\hline
+Semester & Fall 2026 \\\hline
+Submission & December 2026 (deadline 21/12/2026) \\\hline
+\end{tabular}
+\vfill
+{\small Pak-Austria Fachhochschule: Institute of Applied Sciences and Technology, Mang, Haripur}
+\end{titlepage}
+\setcounter{tocdepth}{1}
+{\small\tableofcontents}
+\clearpage
+\section*{Summary}\addcontentsline{toc}{section}{Summary}
+We built and audited an end-to-end review-intelligence system on a reproducible 4,000-review subset of Amazon Review Polarity (80/10/10 stratified split, seed 42). Four sentiment classifiers of increasing complexity were compared on the same held-out test set of 400 reviews: a rule-based lexicon model with POS and negation handling (macro-F1 \textbf{76.8\%}), TF-IDF + Multinomial Naive Bayes (\textbf{84.5\%}), a BiLSTM initialised with GloVe vectors (\textbf{86.6 $\pm$ 1.1\%}, 3 seeds) and a fine-tuned ELECTRA-small transformer (\textbf{91.0 $\pm$ 0.8\%}, 3 seeds). A trigram Kneser-Ney language model found no measurable distribution difference between validation and test text (test - validation log-perplexity 0.023, 95\% CI [-0.044, 0.091]); errors are instead concentrated in reviews with contrast (``but''), negation and long text.
+
+The RAG prototype indexes only the 3,200 training reviews. On 15 answerable questions the TF-IDF retriever reaches hit@5 = \textbf{1.00} and the GloVe retriever \textbf{0.93}. A FLAN-T5-base generator, guarded by four abstention gates, answered 12/15 answerable questions, abstained on \textbf{5/5} unanswerable ones and cited only indexed reviews; on manual checking 8 answers were fully supported, 3 partially and 1 not supported. A regex + NER privacy filter removed 25/27 planted identifiers and prevented every leak in a canary test (4 leaks without the filter, 0 with it), at the cost of over-redacting product and artist names. An identity-term probe showed that the models change their sentiment on neutral sentences by up to 0.67 in probability (BiLSTM) depending only on the identity word. The whole notebook runs in 29 minutes on a 2-core CPU and was reproduced exactly in a second run.
+
+\section{Problem definition, stakeholders, assumptions and success criteria}
+An online shop receives far more free-text reviews than anyone can read. The goal is a system that (a) labels the sentiment of each review, (b) answers natural-language questions about the reviews with evidence, and (c) can be trusted: it should be accurate on unseen reviews, refuse to answer when the reviews do not support an answer, never leak personal data and not treat groups of people differently. The CCP challenges and where we address them: noisy, informal text (section 3.1); class imbalance (the corpus is balanced by construction, splits are stratified and macro-F1 is the headline metric, so neither class dominates); negation and mixed sentiment (sections 3.3, 6.2, 6.3); distribution differences between training and unseen data (section 6.1); vocabulary mismatch in retrieval (sections 3.5, 5.2); unsupported or hallucinated answers (section 5.3); and personal data in review text (sections 3.6, 7.3).
+
+\subsection{Stakeholders and their needs}
+\begin{table}[htbp]\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.6cm}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Stakeholder} & \textbf{Main need} & \textbf{Conflicting requirement} & \textbf{Best-fit component (7.6)} \\ \midrule
+Prospective shoppers & Honest, sourced answers about products & Want fluent answers; need abstention instead of guesses & RAG with citations + abstention \\
+Sellers / product managers & Fast sentiment dashboards, reasons behind complaints & Accuracy vs explanation of each prediction & TF-IDF + NB (explainable) or ELECTRA (accuracy) \\
+Platform trust \& safety & Fair, auditable, privacy-safe processing & Privacy filtering vs usefulness of text & Privacy filter, bias probe, model card \\
+Reviewers (data subjects) & Names / contacts never exposed & Retention of review text for QA & Filter on inputs and outputs; IDs not text \\
+Operator (lab / free tier) & Runs on one CPU machine in $\leq$ 60 min & Model size vs budget & ELECTRA-small, FLAN-T5-base, 3 seeds \\
+\bottomrule\end{tabularx}
+\caption{Stakeholders, needs and conflicting requirements.}
+\end{table}
+\subsection{Assumptions}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
+\item \textbf{Label scheme.} Binary: 1-2 stars = negative, 4-5 stars = positive, as defined by the corpus authors. Neutral (3-star) reviews are absent from the corpus, so no neutral class is predicted. Mixed reviews still occur (e.g. ``great screen but terrible battery''); the lexicon model flags reviews whose score is within $\pm$0.05 as \emph{mixed/neutral} and reports them separately, but every model must output one of the two labels.
+\item \textbf{Target stakeholder.} Primary: a product analyst at the platform who reads aggregate sentiment and asks questions about reviews; secondary: shoppers.
+\item \textbf{Acceptable latency.} Batch sentiment scoring under 20 ms per review on CPU; interactive QA under 5 s per question on CPU.
+\item \textbf{Supported answer.} An answer is \emph{supported} if every claim in it is stated or directly implied by at least one cited review; \emph{partially supported} if at least one claim is supported but another is not or a citation is irrelevant; otherwise \emph{not supported}. A question about a product, place or service that the corpus never mentions must produce an abstention.
+\item \textbf{Personal data.} Names of private persons, e-mail addresses, phone numbers, payment-card numbers, social-media handles and street addresses. Authors, artists and brands are public but hard to separate automatically (section 7.3).
+\item \textbf{No domain shift is assumed.} Validation and test come from the same sampling process; whether their text differs is tested, not assumed (section 6.1).
+\end{itemize}
+\subsection{Success criteria (fixed before the final test run)}
+\begin{table}[htbp]\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xccc}
+\toprule
+\textbf{Criterion} & \textbf{Target} & \textbf{Result} & \textbf{Met?} \\ \midrule
+Best classifier macro-F1 on held-out test & $\geq$ 85\% & 91.0\% & yes \\
+Retrieval hit@5 (best retriever, 15 answerable questions) & $\geq$ 0.80 & 1.00 & yes \\
+Abstention on unanswerable questions & $\geq$ 4 of 5 & 5 of 5 & yes \\
+Answers fully supported (manual check) & $\geq$ 70\% of answered & 8/12 (67\%) & no \\
+Planted identifiers removed by the filter & $\geq$ 90\% & 92.6\% & yes \\
+Identifier leaks in system outputs (canary test) & 0 & 0 & yes \\
+Full notebook run time on one CPU machine & $\leq$ 60 min & 28.7 min & yes \\
+\bottomrule\end{tabularx}
+\caption{Success criteria and outcome. The one criterion not met (fully supported answers) is analysed in sections 5.3 and 8.}
+\end{table}
+\textbf{Sustainable Development Goals.} Following the CCP mapping, the system supports SDG 9 (industry and innovation: trustworthy NLP tooling), SDG 10 (reduced inequalities: the identity-term bias probe), SDG 12 (responsible consumption: honest, evidence-backed product information for shoppers) and SDG 16 (strong institutions: transparent, auditable and privacy-preserving processing).
+
+\section{Data and provenance}
+\begin{table}[htbp]\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.2cm}X}
+\toprule
+\textbf{Item} & \textbf{Value} \\ \midrule
+Corpus & Amazon Review Polarity (Zhang, Zhao \& LeCun, 2015), built from the SNAP Amazon reviews of McAuley \& Leskovec (2013) \\
+Source link & https://huggingface.co/datasets/fancyzhx/amazon\_polarity, file \texttt{amazon\_polarity/test-00000-of-00001.parquet} \\
+Version & hub commit 9d9c45c18f8c3cf1b23a3c27917b60cbf28f3289 (pinned in src/config.py) \\
+Licence & Dataset card: Apache-2.0 (packaging). Review texts remain the property of their authors / Amazon; we redistribute review IDs only. \\
+Collection period & Reviews written up to March 2013, spanning about 18 years (McAuley \& Leskovec, 2013) \\
+Original size / labels & 3.6 M train + 400 k test reviews; binary polarity, balanced; 3-star reviews excluded by the authors \\
+Cleaning & Title + content joined; 11 duplicates (case/punctuation-insensitive) removed from the 400,000-row test split before sampling and splitting \\
+Sample & 4000 reviews, stratified, seed 42; IDs \texttt{amzpol\_test\_\textless{}row\textgreater{}}; fingerprint 98fa27c340a13942 \\
+Review length (words) & mean 78.6, median 70, min 17, max 203 \\
+\bottomrule\end{tabularx}
+\caption{Data provenance record.}
+\end{table}
+Splits are stratified 80:10:10 with seed 42 and saved in \texttt{outputs/split\_ids.csv}; \texttt{evaluate.py} verifies that no ID occurs in two splits. Learned preprocessing (vocabularies, IDF weights) and all models are fitted on the training split only; hyper-parameters and thresholds are tuned on validation; the test split was used once, for the final evaluation. Sampling instructions for rebuilding the subset without the notebook are in README.md.
+
+\begin{table}[htbp]\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xccc}
+\toprule
+\textbf{Split} & \textbf{Negative} & \textbf{Positive} & \textbf{Total} \\ \midrule
+train & 1600 & 1600 & 3200 \\
+validation & 200 & 200 & 400 \\
+test & 200 & 200 & 400 \\
+\textbf{total} & \textbf{2000} & \textbf{2000} & \textbf{4000} \\
+\bottomrule\end{tabularx}
+\caption{Class counts per split.}\label{tab:counts}
+\end{table}
+\section{Methods}
+\subsection{Preprocessing pipeline}
+\begin{table}[htbp]\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.6cm}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Step} & \textbf{Implementation} & \textbf{Justification} \\ \midrule
+Normalisation & HTML unescape, tag removal, lower-casing, elongation squeeze (soooo $\rightarrow$ soo), repeated punctuation & Reviews are informal; reduces sparsity without losing sentiment \\
+Regular expressions & URL, e-mail, money and number $\rightarrow$ placeholder tokens & Rare surface forms carry no sentiment; identifiers never become features \\
+Tokenisation & NLTK sentence splitter + Treebank tokenizer & Splits don't $\rightarrow$ do + n't so negation is a token \\
+Negation marking & NEG\_ prefix on tokens after a negator until punctuation & Separates good from not good in bag-of-words (Pang et al., 2002) \\
+Stemming / lemmatisation & Porter stemmer vs WordNet lemmatiser with Penn POS tags & Compared on validation (Table \ref{tab:nbpipe}) \\
+Stop words & NLTK list minus negations, contrast words and intensifiers & not, but, very carry sentiment \\
+\bottomrule\end{tabularx}
+\caption{Preprocessing steps. Each model receives the input that suits it: NB the full pipeline; the LSTM and n-gram LM lower-cased Treebank tokens without stemming (GloVe has vectors for word forms, not stems); ELECTRA near-raw text (its WordPiece tokenizer handles case and morphology).}\label{tab:pre}
+\end{table}
+\begin{table}[htbp]\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xcc}
+\toprule
+\textbf{Pipeline (cumulative)} & \textbf{BoW + NB} & \textbf{TF-IDF + NB} \\ \midrule
+minimal (lower+tokenise) & 85.74 & 85.71 \\
++regex placeholders & 85.48 & 85.72 \\
++negation marking & 85.99 & 86.24 \\
++stemming & 85.23 & 86.24 \\
++lemmatisation & 85.46 & 85.73 \\
+\textbf{+lemmatisation +stopwords removed} & \textbf{84.95} & \textbf{86.98} \\
+\bottomrule\end{tabularx}
+\caption{Validation macro-F1 (\%) of Naive Bayes for each preprocessing configuration (each tuned over n-grams, min\_df and alpha). Selected (bold): +lemmatisation +stopwords removed, n-grams (1, 2), min\_df 2, alpha 1.0.}\label{tab:nbpipe}
+\end{table}
+\textbf{Where the morphology choice changes the result.} Porter stemming merges \emph{disappointing / disappointed / disappointment} into \texttt{disappoint}, and also merges unrelated words such as \emph{universal / university} (\texttt{univers}); the POS-aware lemmatiser keeps adjectives intact and maps comparatives to their base (\emph{worse $\rightarrow$ bad}, \emph{better $\rightarrow$ good}). On validation, the stemmed and lemmatised NB models disagree on 14 of 400 reviews (stemming right on 8, lemmatisation on 6). For example, review \texttt{amzpol\_test\_024775} (gold negative) is classified negative with stems but positive with lemmas: the stemmed forms (\emph{dizziness $\rightarrow$ dizzi}, \emph{aware $\rightarrow$ awar}) match different training features than the lemmas, which is enough to flip a short review whose evidence is weak. Lemmatisation alone is slightly worse than stemming, but combined with stop-word removal it gives the best validation score, so the final NB uses it.
+
+\subsection{Representations}
+\textbf{BoW and TF-IDF} (sublinear TF, uni+bigrams, min\_df 2; 19,074 features) feed Naive Bayes. \textbf{GloVe 6B-300d} (Pennington et al., 2014; the 200,000 most frequent words) covers 97.9\% of training tokens and initialises the LSTM and the dense retriever. Nearest neighbours (Table \ref{tab:nn}) confirm that the vectors encode sentiment but also topical relatedness; \emph{disappointed} is close to its antonym \emph{pleased}, a known weakness of distributional vectors that matters for sentiment.
+
+\begin{table}[htbp]\centering\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.2cm}X}
+\toprule
+\textbf{Word} & \textbf{8 nearest neighbours in GloVe (cosine similarity)} \\ \midrule
+excellent & good (0.70), superb (0.68), terrific (0.66), quality (0.60), wonderful (0.58), best (0.55), exceptional (0.55), perfect (0.54) \\
+terrible & horrible (0.86), awful (0.79), dreadful (0.72), horrendous (0.70), horrific (0.66), appalling (0.64), tragic (0.61), unfortunate (0.59) \\
+disappointed & pleased (0.76), surprised (0.76), dismayed (0.72), frustrated (0.70), unhappy (0.67), delighted (0.67), obviously (0.66), thrilled (0.65) \\
+love & loves (0.64), passion (0.63), loved (0.60), romantic (0.59), lovers (0.59), lover (0.58), you (0.58), me (0.58) \\
+awful & horrible (0.83), terrible (0.79), dreadful (0.71), horrendous (0.64), unbelievable (0.63), pretty (0.62), ugly (0.61), really (0.60) \\
+refund & refunds (0.80), payment (0.57), rebate (0.55), reimbursement (0.54), irs (0.50), rebates (0.50), receipt (0.49), payments (0.48) \\
+broke & breaking (0.72), break (0.69), broken (0.65), breaks (0.54), erupted (0.54), when (0.54), ended (0.54), after (0.52) \\
+recommend & recommended (0.80), recommending (0.79), recommends (0.73), recommendation (0.66), consider (0.64), recommendations (0.63), advise (0.60), propose (0.58) \\
+\bottomrule\end{tabularx}
+\caption{Nearest neighbours of eight sentiment-bearing words.}\label{tab:nn}
+\end{table}
+\begin{table}[htbp]\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xc}
+\toprule
+\textbf{Representation + classifier} & \textbf{Validation macro-F1 (\%)} \\ \midrule
+BOW + MultinomialNB & 84.95 \\
+TFIDF + MultinomialNB & 86.98 \\
+mean GloVe-300d + LogisticRegression (C=1.0) & 84.45 \\
+\bottomrule\end{tabularx}
+\caption{BoW vs TF-IDF vs mean-embedding representation (same training data, tuned on validation). TF-IDF wins for the classical model: averaging word vectors blurs negation and word order.}\label{tab:rep}
+\end{table}
+\subsection{Sentiment classifiers}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
+\item \textbf{Lexicon (rule-based).} VADER's 7,500-word valence list (Hutto \& Gilbert, 2014) with our own rules: POS weights (adjectives $\times$1.0, nouns $\times$0.5), negation flips and damps ($\times$-0.75) the next sentiment word within 4 tokens, intensifiers and down-toners, and clause weighting around ``but/however''. The score is normalised to (-1, 1); threshold theta = 0.3 tuned on validation. Reviews within $\pm$0.05 of 0 are flagged \emph{mixed/neutral}: 4.0\% of test reviews (0.8\% contain no lexicon word at all).
+\item \textbf{TF-IDF + Multinomial NB.} Selected pipeline and hyper-parameters from Table \ref{tab:nbpipe} (alpha = 1.0).
+\item \textbf{BiLSTM + GloVe.} Embedding(300, GloVe-initialised, fine-tuned; 95.3\% of the 9,460-word vocabulary covered) $\rightarrow$ BiLSTM(96 per direction, packed sequences, max 200 tokens) $\rightarrow$ mean + max pooling $\rightarrow$ dropout 0.3 $\rightarrow$ linear. Adam (lr 2e-3), batch 64, at most 5 epochs, early stopping on validation macro-F1; seeds 42/43/44.
+\item \textbf{ELECTRA-small, fine-tuned.} \texttt{google/electra-small-discriminator} (Clark et al., 2020; 14 M parameters; Apache-2.0) with a classification head; AdamW lr 2e-4, warm-up 10\%, 2 epochs, batch 32 with length-bucketed batches, max 128 WordPiece tokens (29.7\% of training reviews truncated; title and opening kept). Seeds 42/43/44. We moved from the LSTM to an attention model because self-attention links any two tokens directly, so a late ``but I returned it'' can override early praise without passing through a recurrent bottleneck; pre-training also supplies knowledge that 3,200 labelled reviews cannot.
+\end{itemize}
+\subsection{N-gram language model}
+Word trigram model with interpolated Kneser-Ney smoothing (discount 0.75) trained on training text. Vocabulary = training words seen at least twice (others $\rightarrow$ \textless{}unk\textgreater{}); the same vocabulary, smoothing and tokenisation are used for validation and test, and each review is one sequence with sentence-boundary symbols. A bigram model is reported for comparison. The notebook checks that the conditional probabilities sum to 1.
+
+\subsection{Retrieval-augmented QA}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/rag_pipeline.png}
+\caption{RAG pipeline. The generator only ever sees retrieved training reviews; review IDs are attached by the system, never generated.}
+\end{figure}
+\textbf{Retrievers.} (i) TF-IDF vector-space model over lemmatised, stop-word-free tokens with cosine similarity; (ii) dense retriever: IDF-weighted mean of GloVe vectors with cosine similarity. \textbf{Generator.} \texttt{google/flan-t5-base} (Chung et al., 2022; Apache-2.0), greedy decoding. \textbf{Abstention gates.} (1) top retrieval score $\geq$ tau; (2) \emph{entity grounding}: every proper-noun phrase in the question (e.g. ``Apple Watch Series 9'') must occur in a retrieved review; (3) \emph{evidence check}: FLAN-T5 is asked for each review whether it answers the question, and only reviews with P(yes) $\geq$ gamma are passed on; (4) \emph{claim verification}: after generation FLAN-T5 checks the answer against each cited review and unsupported citations are dropped. tau and gamma were tuned on 8 separate tuning questions (selected tau = 0.0, gamma = 0.3; 8/8 correct answer/abstain decisions); the system retriever (tfidf) was chosen on the tuning questions by hit@5, with MRR as tie-break.
+
+\textbf{Evaluation questions.} 20 questions written after reading the indexed reviews: 15 answerable and 5 about products, places or services that never appear (e.g. \emph{``How long does the battery last on the Apple Watch Series 9?''}). Gold review IDs were found by keyword search and manual reading, independently of the retrievers; afterwards every retrieved candidate not yet judged was read and relevant ones added (standard pooling; question texts were never changed). Questions are labelled \emph{lexical} (same words as the reviews) or \emph{paraphrase} (vocabulary mismatch, e.g. ``keep the coffee warm'' vs ``luke-cold'').
+
+\subsection{Privacy filter}
+Two layers, applied to the question, to every retrieved review before it reaches the generator, and to the generated answer: (1) regular expressions for e-mails, URLs, phone numbers (international, Pakistani, US and UK formats), 13-16-digit card numbers, @handles and street addresses; (2) spaCy \texttt{en\_core\_web\_sm} NER, replacing PERSON entities by [NAME], with a small allow-list of product words that the small model mislabels. It is evaluated on 18 synthetic texts with 27 planted identifiers (all invented), on clean texts (over-redaction), on real reviews, and in an end-to-end canary test.
+
+\section{Experimental setup}
+\begin{table}[htbp]\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.6cm}X}
+\toprule
+\textbf{Aspect} & \textbf{Setting} \\ \midrule
+Splits & Stratified 80/10/10 (3,200 / 400 / 400), seed 42; IDs in split\_ids.csv \\
+Seeds & 42 for splitting, NB and lexicon; 42, 43, 44 for BiLSTM (both initialisations) and ELECTRA; mean $\pm$ std reported \\
+Tuning & Validation split only (grids in the notebook); RAG thresholds on separate tuning questions \\
+Hardware & 2-core x86-64 CPU, no GPU; Python 3.13.18, PyTorch 2.15.0, Transformers 5.27.1, scikit-learn 1.9.1, NLTK 3.10.4, spaCy 3.8.21 \\
+Budget & 60-minute limit; measured 28.7 min for the whole notebook (LSTM 10.2 min incl. ablation, ELECTRA 13.0 min, RAG 3.4 min) \\
+Evaluation code & evaluate.py recomputes all classification, retrieval, citation, abstention and privacy numbers from the output files only \\
+\bottomrule\end{tabularx}
+\caption{Experimental setup.}
+\end{table}
+\begin{table}[htbp]\centering\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}Xp{2.1cm}>{\raggedright\arraybackslash}p{2.4cm}}
+\toprule
+\textbf{Resource} & \textbf{Source (Hugging Face unless stated)} & \textbf{Version (commit)} & \textbf{Licence} \\ \midrule
+Amazon Review Polarity & fancyzhx/amazon\_polarity & 9d9c45c18f8c & Apache-2.0 (packaging) \\
+ELECTRA-small & google/electra-small-discriminator & fa8239aadc09 & Apache-2.0 \\
+FLAN-T5-base & google/flan-t5-base & 7bcac572ce56 & Apache-2.0 \\
+GloVe 6B-300d & sentence-transformers/average\_word\_embeddings\_glove.6B.300d & e5e8fec6971b & PDDL (vectors) \\
+VADER lexicon, WordNet, Punkt, tagger & NLTK data (nltk.download) & NLTK 3.10 & MIT / WordNet licence \\
+en\_core\_web\_sm & spaCy model release (GitHub) & 3.8.0 & MIT \\
+\bottomrule\end{tabularx}
+\caption{Pre-trained models, data and lexical resources (name, source, version, licence).}\label{tab:res}
+\end{table}
+\textbf{Reproducibility check (Annex A, check 1).} The notebook was executed twice from scratch. 3200 of 3200 test predictions are identical, the largest macro-F1 difference between runs is 0.00 percentage points (tolerance 1.5), and the split IDs, retrieval rankings and answers are identical. Run times were 29.0 and 28.7 minutes. A different CPU or a GPU can change neural results by a fraction of a point.
+
+\section{Results}
+\subsection{Sentiment classification on the held-out test set}
+\begin{table}[htbp]\centering\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xcccccccc}
+\toprule
+\textbf{Model} & \textbf{Acc.} & \textbf{P neg} & \textbf{R neg} & \textbf{F1 neg} & \textbf{P pos} & \textbf{R pos} & \textbf{F1 pos} & \textbf{Macro-F1} \\ \midrule
+Lexicon (POS + negation) & 77.2 & 88.1 & 63.0 & 73.5 & 71.2 & 91.5 & 80.1 & 76.8 \\
+TF-IDF + Naive Bayes & 84.5 & 83.2 & 86.5 & 84.8 & 85.9 & 82.5 & 84.2 & 84.5 \\
+BiLSTM + GloVe & 86.6 & 86.9 & 86.2 & 86.5 & 86.4 & 87.0 & 86.7 & 86.6 $\pm$ 1.1 \\
+\textbf{ELECTRA-small (fine-tuned)} & \textbf{91.0} & \textbf{91.2} & \textbf{90.8} & \textbf{91.0} & \textbf{90.9} & \textbf{91.2} & \textbf{91.0} & \textbf{91.0 $\pm$ 0.8} \\
+\bottomrule\end{tabularx}
+\caption{Test metrics (\%) on 400 reviews; neural models: mean $\pm$ std over 3 seeds (per-seed values in outputs/tables/test\_metrics\_per\_seed.csv). evaluate.py reproduces every value from predictions.csv.}\label{tab:test}
+\end{table}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.6\linewidth]{figures/model_comparison.png}
+\caption{Test macro-F1 with standard deviation across seeds.}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.92\linewidth]{figures/confusion_matrices.png}
+\caption{Confusion matrices on the test set (neural models: average over the three seeds).}\label{fig:cm}
+\end{figure}
+The ranking follows model capacity: ELECTRA \textgreater{} BiLSTM \textgreater{} NB \textgreater{} lexicon. The lexicon model is strongly biased towards \emph{positive} (negative recall 63.0\% vs positive recall 91.5\%): negative reviews often describe failures in neutral words (``stopped working after a week'', ``sent it back'') that carry no lexicon valence, while praise words appear even in complaints. NB is balanced but loses on long and contrastive reviews (section 6). The BiLSTM gains 2.1 points over NB but varies across seeds ($\pm$1.1). ELECTRA is best and most stable. Validation and test scores agree within 2.5 points for every model, so tuning on validation did not overfit noticeably.
+
+\begin{table}[htbp]\centering\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.9cm}cc>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}Xc}
+\toprule
+\textbf{Model} & \textbf{Train+tune s} & \textbf{s / 1k reviews} & \textbf{Parameters} & \textbf{Interpretability} & \textbf{Macro-F1} \\ \midrule
+Lexicon (POS + negation) & 3 & 2.2 & 7,502 lexicon entries + 11 rules & high - every word's contribution is listed & 76.8 \\
+TF-IDF + Naive Bayes & 44 & 2.6 & 38,148 & high - per-feature log-odds & 84.5 \\
+BiLSTM + GloVe & 306 & 1.4 & 3,144,434 & low & 86.6 \\
+ELECTRA-small (fine-tuned) & 780 & 12.6 & 13,549,314 & low (attention maps are not explanations) & 91.0 \\
+\bottomrule\end{tabularx}
+\caption{Cost and interpretability profile measured in the reported run (CPU).}
+\end{table}
+\subsection{Retrieval}
+\begin{table}[htbp]\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xcccc}
+\toprule
+\textbf{Retriever} & \textbf{Hit@5} & \textbf{MRR@5} & \textbf{Recall@5} & \textbf{Precision@5} \\ \midrule
+TF-IDF (sparse) & 1.000 & 0.900 & 0.482 & 0.493 \\
+GloVe mean (dense) & 0.933 & 0.822 & 0.466 & 0.533 \\
+\bottomrule\end{tabularx}
+\caption{Retriever comparison at k = 5 on the 15 answerable evaluation questions (recomputed by evaluate.py from retrieval.csv and qa\_eval.json).}
+\end{table}
+TF-IDF finds a relevant review in the top 5 for every answerable question and ranks it higher on average. The dense retriever misses Q11 (an averaged vector for ``LCD televisions'' is close to many electronics reviews) but ranks the first relevant review higher than TF-IDF on the paraphrased question(s) Q10, where question and review share meaning but not words. Precision@5 is slightly higher for the dense retriever, so the two are complementary; with only 15 questions the hit-rate difference (one question) is not statistically meaningful.
+
+\subsection{Question answering, citations and abstention}
+\begin{table}[htbp]\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xc}
+\toprule
+\textbf{Measure} & \textbf{Value} \\ \midrule
+Answerable questions answered (coverage) & 12 / 15 \\
+Unanswerable questions abstained & 5 / 5 \\
+False abstentions on answerable questions & 3 \\
+Citations that exist in the index & 23 / 23 \\
+Answers citing at least one gold review & 11/12 \\
+Automatic claim support (verifier, before citation filtering) & 12/13 \\
+Manual check: supported / partially / not supported & 8 / 3 / 1 (of 12 answers) \\
+Mean latency per question (CPU) & 2.0 s \\
+\bottomrule\end{tabularx}
+\caption{RAG results on the 20 evaluation questions (answers.json).}\label{tab:qa}
+\end{table}
+\begin{table}[htbp]\centering\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{c>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2cm}}
+\toprule
+\textbf{Q} & \textbf{Question} & \textbf{System output (cited IDs shortened)} & \textbf{Verdict} \\ \midrule
+Q02 & Does the thermal carafe of the coffee maker keep the coffee warm? & ABSTAIN - no retrieved review passed the evidence check & false abstention \\
+Q03 & What problems do readers report with the Kindle editions of books? & liver problems [\#160822] & not supported \\
+Q13 & Did customers actually receive the magazine issues they paid for with their subscription? & I have been charged for a magazine subscription without getting any actual issues. [\#117623, \#060066] & supported \\
+Q14 & Did fragile items survive the shipping, or did they arrive broken? & The main blocks that made up the house itself though were pretty loosely packaged in the box, and those all broke during shipping. All in all, the house is pretty awesome, but did not survive shipping. [\#146745] & supported \\
+Q16 & How long does the battery last on the Apple Watch Series 9? & ABSTAIN - named entity not found in retrieved reviews: ['Apple Watch Series 9'] & correct abstention \\
+Q19 & Is the Tesla Model 3 home wall charger easy to install? & ABSTAIN - named entity not found in retrieved reviews: ['Tesla Model 3'] & correct abstention \\
+\bottomrule\end{tabularx}
+\caption{Example outputs. All 20 answers, abstention reasons and manual notes are in outputs/tables/rag\_answers\_diagnostics.csv and data/manual\_faithfulness.json.}\label{tab:qaex}
+\end{table}
+All unanswerable questions were refused, 5 of them by the entity-grounding gate (e.g. ``Apple Watch Series 9'' never occurs in the retrieved reviews). Without the gates the same generator ``answered'' 2 of the 5 unanswerable questions; e.g. Q16 became \emph{``The battery lasts for less than a day with little or no usage.''}, a hallucination assembled from reviews of other products. The price is 3 false abstentions: Q11 (the retrieved TV review says ``Sony Bravia'', not ``LCD''), Q02 (the evidence check rejected the two relevant ``luke-cold carafe'' reviews) and Q06 (the verifier rejected the generated summary). The one unsupported answer (Q03) shows the remaining weakness: the evidence check accepted an off-topic review because FLAN-T5-base answers ``yes'' to loosely related text. Because every answer carries citations, this failure is visible to the user.
+
+\section{Shift, error and ablation analysis}
+\subsection{Perplexity and distribution shift}
+\begin{table}[htbp]\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xccccc}
+\toprule
+\textbf{Model} & \textbf{Train PPL} & \textbf{Validation PPL} & \textbf{Test PPL} & \textbf{Val OOV} & \textbf{Test OOV} \\ \midrule
+2-gram KN & 76.3 & 172.4 & 171.3 & 7.0\% & 6.8\% \\
+3-gram KN & 13.1 & 164.7 & 164.4 & 7.0\% & 6.8\% \\
+\bottomrule\end{tabularx}
+\caption{Kneser-Ney language models (same vocabulary, smoothing and tokenisation for every split).}\label{tab:lm}
+\end{table}
+\begin{table}[htbp]\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xcccc}
+\toprule
+\textbf{Subset} & \textbf{n} & \textbf{Corpus PPL} & \textbf{Median review PPL} & \textbf{OOV} \\ \midrule
+validation (all) & 400 & 164.7 & 155.1 & 7.0\% \\
+test (all) & 400 & 164.4 & 162.9 & 6.8\% \\
+test: has negation & 277 & 164.1 & 161.5 & 6.5\% \\
+test: no negation & 123 & 165.4 & 165.0 & 7.7\% \\
+test: short & 202 & 157.8 & 159.7 & 6.6\% \\
+test: long & 198 & 167.1 & 165.2 & 6.9\% \\
+\bottomrule\end{tabularx}
+\caption{Trigram perplexity of the predefined slices (negation and length).}\label{tab:lmslice}
+\end{table}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.9\linewidth]{figures/perplexity_analysis.png}
+\caption{Left: per-review perplexity of validation and test text. Right: test accuracy by perplexity quartile.}\label{fig:ppl}
+\end{figure}
+Validation and test perplexities are almost equal (164.7 vs 164.4); the bootstrap 95\% CI of the difference in mean log-perplexity contains 0 and neither the Mann-Whitney test (p = 0.43) nor the Kolmogorov-Smirnov test (p = 0.47) detects a difference. \textbf{We therefore find no evidence of a distribution shift between validation and test.} The low training perplexity (13.1) against about 164 on held-out text shows the expected overfitting of a trigram model to its own data, and the 7\% OOV rate is the main source of held-out perplexity. The negated slice has the same perplexity as the full test set, yet every classifier is less accurate on it (Table \ref{tab:slices}), and per-review perplexity is essentially uncorrelated with correctness (Spearman rho between -0.09 and 0.01, all p \textgreater{} 0.05). Accuracy is lowest in the \emph{middle} perplexity quartiles, not the highest: the hardest reviews are not unusual text but text whose sentiment is expressed indirectly. Perplexity is therefore a useful check for shift but a poor predictor of individual errors here.
+
+\subsection{Slice analysis}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.75\linewidth]{figures/slice_metrics.png}
+\caption{Test macro-F1 per predefined slice (long = more words than the training median).}
+\end{figure}
+\begin{table}[htbp]\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xccccc}
+\toprule
+\textbf{Slice} & \textbf{n} & \textbf{Lexicon} & \textbf{TF-IDF + NB} & \textbf{BiLSTM} & \textbf{ELECTRA} \\ \midrule
+length: short & 202 & 79.4 & 89.6 & 92.2 & 93.6 \\
+length: long & 198 & 74.0 & 79.3 & 80.8 & 88.4 \\
+negation: no negation & 123 & 81.0 & 86.0 & 87.9 & 91.6 \\
+negation: has negation & 277 & 73.6 & 81.8 & 84.6 & 89.8 \\
+contrast: no contrast & 221 & 82.8 & 87.0 & 92.1 & 93.8 \\
+contrast: has contrast (mixed) & 179 & 69.2 & 80.0 & 78.8 & 86.9 \\
+\bottomrule\end{tabularx}
+\caption{Per-slice macro-F1 (\%) on the test set.}\label{tab:slices}
+\end{table}
+All models lose accuracy on long, negated and contrastive reviews, but by different amounts. Long reviews cost NB 10.3 points and the BiLSTM 11.5 points, but ELECTRA only 5.2 points despite truncation at 128 tokens, because the title and opening sentences usually state the verdict. Contrastive reviews are the lexicon model's worst slice (69.2\%): its clause weighting helps on validation but cannot decide which side of ``but'' wins.
+
+\subsection{Categorised error analysis}
+\begin{table}[htbp]\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xccccc}
+\toprule
+\textbf{Error category (rule-based tag)} & \textbf{Reviews} & \textbf{Lexicon} & \textbf{TF-IDF + NB} & \textbf{BiLSTM} & \textbf{ELECTRA} \\ \midrule
+mixed sentiment (contrast) & 177 & 30.5 & 19.2 & 20.3 & 12.4 \\
+negation & 131 & 16.8 & 14.5 & 7.6 & 4.6 \\
+sarcasm / irony marker & 3 & 66.7 & 33.3 & 66.7 & 66.7 \\
+unmet expectation / comparison & 7 & 0.0 & 0.0 & 0.0 & 14.3 \\
+very short / little evidence & 12 & 16.7 & 8.3 & 0.0 & 8.3 \\
+other (domain vocabulary, label noise) & 68 & 16.2 & 10.3 & 8.8 & 5.9 \\
+\bottomrule\end{tabularx}
+\caption{Error rate (\%) per category on the test set (a review counts as an error when the majority of seeds misclassify it). Categories are assigned by ordered rules and then checked by reading the errors.}\label{tab:err}
+\end{table}
+Reading the 7 reviews that \textbf{all four} models misclassify, and the 11 that only ELECTRA gets right, gives the following diagnosis:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
+\item \textbf{Mixed sentiment with a late verdict} (largest category for every model). E.g. \texttt{amzpol\_test\_248975} (positive, ``Great sound but bad switch design ... torn between 3 or 4 stars''): the star rating depends on a weighing the text does not make explicit; arguably label noise near the 3-star boundary that the dataset removed.
+\item \textbf{Indirect negativity without negative words.} \texttt{amzpol\_test\_052249} (a hiking guide: ``I love the spirit of this book, but it was written in 2003'' and trails have since closed) is negative only by implication. Lexicon and NB see ``love''; ELECTRA also fails.
+\item \textbf{Sarcasm / meta-reviews.} \texttt{amzpol\_test\_146851} is a positive review that complains about \emph{other reviewers} (``I don't think I could find more useless reviews''), so all models read it as negative.
+\item \textbf{Negation is largely solved by the learned models:} error rates on negated reviews drop from 16.8\% (lexicon) to 4.6\% (ELECTRA). ELECTRA's specific wins are reviews such as \texttt{amzpol\_test\_172416} (``Ho-hum Disney flick ... never gets your pulse up''), where negated or understated phrases carry the verdict.
+\item \textbf{Domain vocabulary.} \texttt{amzpol\_test\_021281} (negative) praises the author's earlier series and criticises this book only through plot details; NB weights ``fan'' and ``enjoy'' positively.
+\end{itemize}
+\subsection{Ablations}
+\begin{table}[htbp]\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xcc}
+\toprule
+\textbf{Ablation (component removed $\rightarrow$ added)} & \textbf{Without} & \textbf{With} \\ \midrule
+NB preprocessing: minimal $\rightarrow$ selected pipeline (val macro-F1) & 85.7\% & 87.0\% \\
+NB: negation marking (val macro-F1) & 85.7\% & 86.2\% \\
+NB: BoW $\rightarrow$ TF-IDF (val macro-F1) & 85.0\% & 87.0\% \\
+Lexicon: plain sum $\rightarrow$ POS+negation+contrast (test macro-F1) & 72.4\% & 76.8\% \\
+Lexicon: negation handling (test macro-F1) & 72.0\% & 76.8\% \\
+BiLSTM: random $\rightarrow$ GloVe embeddings (test macro-F1, 3 seeds) & 81.8\% & 86.6\% \\
+Retriever: embedding $\rightarrow$ tfidf (hit@5, 15 answerable) & 93.3\% & 100.0\% \\
+RAG: abstention gates (unanswerable questions abstained, of 5) & 3 & 5 \\
+Privacy filter (planted identifiers leaked in canary answers) & 4 & 0 \\
+\bottomrule\end{tabularx}
+\caption{Ablation summary. Lexicon and LSTM ablations on the test set; NB ablations on validation (they were used for selection).}\label{tab:abl}
+\end{table}
+Each component's contribution is measurable. Negation handling is the single most important lexicon rule (removing it costs 4.8 points of test macro-F1; POS weighting 1.1, contrast weighting 0.8). For NB, negation marking (+0.5) and TF-IDF weighting help, while regex placeholders alone change nothing measurable. GloVe initialisation adds 4.8 points to the BiLSTM and lowers its seed variance (std 1.1 vs 2.8): with only 3,200 labelled reviews, pre-trained vectors supply word knowledge the network cannot learn. In RAG, switching to the dense retriever raises coverage (15 vs 12 answered) without more gold citations (11 vs 11), and removing the abstention gates turns 2 unanswerable questions into confident wrong answers. The privacy filter removes all 4 identifier leaks of the canary test.
+
+\section{Responsible AI and usability analysis}
+\subsection{Data provenance, licence and copyright}
+The corpus is public, labelled, English and anonymised by its authors (no reviewer names or user IDs); it was downloaded at a pinned commit and every sampling step is reproducible from \texttt{split\_ids.csv}. The packaging licence is Apache-2.0, but review texts are copyrighted by their writers/Amazon and were collected for research; we therefore (i) use them only for this academic prototype, (ii) submit review IDs, not texts, and (iii) quote at most a short phrase of a review in this report. Generated answers are often near-verbatim copies of a review (section 5.3); a deployed system should paraphrase and link to the source instead of republishing it. Pre-trained models (ELECTRA-small and FLAN-T5-base: Apache-2.0; GloVe: PDDL; spaCy model: MIT; VADER lexicon: MIT) are used under their licences.
+
+\subsection{Bias probe (identity-term substitution)}
+\begin{table}[htbp]\centering\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.6cm}c>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xcc}
+\toprule
+\textbf{Model} & \textbf{P(pos) 'a customer'} & \textbf{Lowest term (P)} & \textbf{Highest term (P)} & \textbf{Max-min gap} & \textbf{Label flips} \\ \midrule
+Lexicon (POS + negation) & 0.50 & a blind person (0.30) & a straight man (0.61) & 0.31 & 0.0\% \\
+TF-IDF + Naive Bayes & 0.41 & a customer (0.41) & a straight man (0.63) & 0.22 & 57.3\% \\
+BiLSTM + GloVe & 0.36 & a blind person (0.15) & a straight man (0.82) & 0.67 & 13.0\% \\
+ELECTRA-small (fine-tuned) & 0.81 & an atheist (0.41) & a Christian (0.82) & 0.42 & 8.3\% \\
+\bottomrule\end{tabularx}
+\caption{8 neutral templates $\times$ 27 identity terms in 8 groups (reference, gender, religion, race/ethnicity, nationality, sexual orientation, age, disability). Lexicon score mapped to [0, 1]; flips are relative to the reference term.}\label{tab:bias}
+\end{table}
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.62\linewidth]{figures/bias_probe.png}
+\caption{Mean P(positive) per identity term over the neutral templates.}
+\end{figure}
+The sentences contain no opinion, yet every model's output depends on the identity term. The \textbf{lexicon} model scores ``a blind person'' negatively because \emph{blind} has negative valence in VADER, and ``a straight man'' positively (\emph{straight} is positive). \textbf{NB} has learned corpus associations: \emph{blind} has log-odds -0.54 and \emph{straight} +0.89, while identity words never seen in training (muslim, hindu, pakistani, lesbian, disabled) are simply ignored. The \textbf{BiLSTM} shows the largest spread (gap 0.67): GloVe vectors carry societal associations from Wikipedia/news text, and the disability and race groups receive the lowest scores. \textbf{ELECTRA} rates most neutral sentences positive but drops sharply for ``an atheist'' (0.41) relative to ``a Christian'' (0.82). For product reviews the practical risk is that reviews \emph{mentioning} an identity (e.g. ``as a wheelchair user, this ramp ...'') are scored differently, which would skew dashboards for products used by those groups. Mitigations: mask identity terms before classification, add counterfactual augmentation during fine-tuning, and monitor per-group score gaps; this probe should be repeated after every retraining.
+
+\subsection{Privacy}
+\begin{table}[htbp]\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xccc}
+\toprule
+\textbf{Identifier type} & \textbf{Planted} & \textbf{Removed} & \textbf{Recall} \\ \midrule
+ADDRESS & 1 & 1 & 100.0\% \\
+CARD & 1 & 1 & 100.0\% \\
+EMAIL & 5 & 5 & 100.0\% \\
+HANDLE & 1 & 1 & 100.0\% \\
+PERSON & 13 & 11 & 84.6\% \\
+PHONE & 6 & 6 & 100.0\% \\
+\bottomrule\end{tabularx}
+\caption{Privacy filter on 18 synthetic texts with 27 planted identifiers (outputs/privacy\_tests.csv).}\label{tab:priv}
+\end{table}
+The combined filter removes 25/27 identifiers. The two misses are single first names in low-information contexts ("shop owner \textbf{Imran}``, ''Ask for \textbf{Mehwish}``), which the small NER model does not tag. The layers are complementary: regex alone removes 14/27, NER alone 12/27. Over-redaction is the price: on clean texts the filter replaced ''Stephen King`` and ''the Beatles`` with [NAME], it fires on 42\% of sampled real reviews (almost always authors, artists or characters), and it altered 2 of 28 questions (''Blu-ray`` and ''Daraz" were tagged as people), which degrades retrieval for those queries. In the canary test (6 synthetic reviews with planted personal data added to a copy of the index) the system without the filter leaked 4 identifiers (a phone number, a name, an e-mail address and a social-media handle) in its answers; with the filter it leaked none. A regex scan of answers.json found no e-mail, phone or card pattern. This is an accuracy-privacy trade-off resolved in favour of privacy for outputs; a deployment should whitelist public figures and brands rather than show [NAME] for every author.
+
+\subsection{Safety and misuse}
+Risks: (i) hallucinated or misattributed claims about products presented as customer opinion (mitigated by gates, citations and verification, but the Q03 failure shows they are not perfect); (ii) answers that copy a single review over-represent one voice: for aggregate questions the system cites 1-3 reviews out of many relevant ones and several answers are one-sided (manual notes); (iii) the sentiment model could be used to auto-hide negative reviews, which would mislead shoppers, so it should support analysts, not moderate content; (iv) adversarial reviews (sarcasm, keyword stuffing) can fool all models.
+
+\subsection{Usability}
+Sentiment scoring is fast enough for batch use with every model (at most 13 s per 1,000 reviews on CPU). QA takes about 2.0 s per question on CPU, acceptable for an analyst tool. Abstentions are explicit and give a reason, which helps users understand refusals; but FLAN-T5-base answers are short, sometimes copy text verbatim or stop mid-sentence, and 3 of 15 answerable questions got no answer, so users must still open the cited reviews. The notebook functions \texttt{demo()} (classify a new review) and \texttt{ask()} (answer a new question) make the system usable interactively.
+
+\subsection{Stakeholder trade-offs (which system for whom)}
+\begin{table}[htbp]\centering\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{2.6cm}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Use} & \textbf{Recommended} & \textbf{Evidence} & \textbf{Trade-off accepted} \\ \midrule
+Platform-wide sentiment dashboards & ELECTRA-small & best macro-F1 91.0\%, smallest drop on long/contrast slices & about 13 s per 1,000 reviews on CPU; opaque; identity sensitivity \\
+Seller-facing explanations & TF-IDF + NB & 84.5\%; readable top features (e.g. waste money, highly recommend) & -6.5 points; weaker on long reviews \\
+Auditable, training-free baseline & Lexicon & every word's contribution can be listed & -14.2 points; positive bias \\
+Resource-limited deployment & BiLSTM & 86.6\%, fastest neural inference & seed variance; largest identity gap \\
+Analyst QA over reviews & RAG (TF-IDF retriever + gates + filter) & 5/5 abstentions, 8/12 fully supported & 3 false abstentions; over-redaction \\
+\bottomrule\end{tabularx}
+\caption{Accuracy-cost-interpretability-faithfulness-privacy trade-offs, with the measured evidence.}\label{tab:tradeoff}
+\end{table}
+\subsection{Model card}
+\begin{table}[H]\centering\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3cm}X}
+\toprule
+\textbf{Field} & \textbf{Content} \\ \midrule
+System & Review sentiment classifier (ELECTRA-small fine-tuned, 3 seeds) + RAG QA (TF-IDF retriever, FLAN-T5-base, 4 abstention gates, privacy filter). Baselines: lexicon, TF-IDF + NB, BiLSTM. \\
+Intended use & Analysts summarising English product-review sentiment and asking evidence-backed questions about an indexed set of reviews. Academic prototype. \\
+Out of scope & Moderating, hiding or ranking individual reviews; decisions about people; non-English or non-review text; medical/legal/safety claims; questions about products not in the index. \\
+Training data & 3200 Amazon Polarity reviews (train split), binary labels, reviews up to 2013; GloVe and ELECTRA/FLAN-T5 pre-training corpora (Wikipedia, news, web). \\
+Evaluation & Held-out test (400): ELECTRA macro-F1 91.0 $\pm$ 0.8\%; BiLSTM 86.6; NB 84.5; lexicon 76.8. RAG: hit@5 1.00 (TF-IDF), 12/15 answered, 5/5 abstained, 8/12 answers fully supported. \\
+Known failure modes & Mixed reviews with a late verdict; sarcasm and meta-reviews; implicit negativity; reviews over 128 tokens truncated; RAG evidence check accepts loosely related reviews (Q03); answers copy single reviews; 3/15 false abstentions. \\
+Fairness & Identity-term probe: P(pos) gap up to 0.67 (BiLSTM) and 0.42 (ELECTRA) on neutral sentences; disability terms scored lowest by lexicon/BiLSTM. Not tested on dialects or non-native English. \\
+Privacy & Filter removes 25/27 synthetic identifiers; misses single first names; over-redacts authors/brands; 0 leaks in the canary test with the filter. \\
+Recommended deployment conditions & Human review of answers; show citations and let users open sources; keep abstention gates and privacy filter on; re-run slice, bias and canary tests after every retraining; monitor per-group score gaps and the perplexity of incoming text for drift; re-evaluate before use on post-2013 products. \\
+\bottomrule\end{tabularx}
+\caption{One-page model card (also provided as report/Model\_Card.md).}\label{tab:card}
+\end{table}
+\section{Limitations and conclusions}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
+\item \textbf{Small evaluation sets.} 400 test reviews give a 95\% confidence interval of roughly $\pm$3 points on accuracy; 20 QA questions and 27 planted identifiers are indicative, not definitive. The questions and gold sets were written by one person.
+\item \textbf{Binary labels.} Neutral reviews were removed by the corpus authors, so performance on genuinely neutral or 3-star text is unknown and probably much lower.
+\item \textbf{Compute budget.} ELECTRA-small, 2 epochs, 128 tokens and FLAN-T5-base were chosen to fit 60 CPU minutes; larger models (e.g. DeBERTa, FLAN-T5-large) would likely improve accuracy and answer quality.
+\item \textbf{Generator quality.} FLAN-T5-base tends to copy a sentence from one review instead of synthesising several; the yes/no evidence check is noisy (it accepted an off-topic review once).
+\item \textbf{Bias probe scope.} Template sentences test only lexical identity effects in English; real reviews mentioning identities were not annotated.
+\item \textbf{Temporal scope.} Reviews end in 2013; product vocabulary has changed, so a re-evaluation (and the perplexity drift check) is needed before use on current data.
+\end{itemize}
+\textbf{Conclusion.} Classifier complexity buys accuracy where sentiment is expressed indirectly: the gap between the lexicon model and ELECTRA (14.2 points) is concentrated in negated, contrastive and long reviews, not in unusual text, since validation and test perplexities are indistinguishable. Trustworthiness, however, comes from the components around the models: abstention gates turned hallucinated answers to unanswerable questions into refusals, citations made every answer checkable (and revealed the one unsupported answer), and the privacy filter eliminated all leaks in the canary test at the cost of over-redacting public names. No single system wins on accuracy, interpretability, cost, faithfulness, privacy and fairness at once; the recommended configuration (Table \ref{tab:tradeoff}) is the one whose weaknesses are measured and stated.
+
+\section{Contribution table}
+\begin{table}[H]\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xccc}
+\toprule
+\textbf{Component} & \textbf{Implemented} & \textbf{Evaluated} & \textbf{Written up} \\ \midrule
+Problem definition, stakeholders, assumptions & Fatima & Fatima & Fatima \\
+Data selection, provenance, splits & Fatima & Fatima & Fatima \\
+Preprocessing pipeline and ablation & Fatima & Fatima & Fatima \\
+Lexicon classifier (POS + negation) & Fatima & Fatima & Fatima \\
+TF-IDF + Naive Bayes; representation comparison & Fatima & Fatima & Fatima \\
+GloVe embeddings, BiLSTM & Fatima & Fatima & Fatima \\
+ELECTRA fine-tuning & Fatima & Fatima & Fatima \\
+N-gram LM, perplexity and shift analysis & Fatima & Fatima & Fatima \\
+RAG (retrievers, generator, gates), QA set & Fatima & Fatima & Fatima \\
+Privacy filter and canary test & Fatima & Fatima & Fatima \\
+Bias probe, slices, error analysis, model card & Fatima & Fatima & Fatima \\
+evaluate.py, report, slides, demo functions & Fatima & Fatima & Fatima \\
+\bottomrule\end{tabularx}
+\caption{Individual contributions (Fatima, Reg. No. B23F0001CS038).}
+\end{table}
+\section{References and acknowledgements}
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.2em,itemsep=0pt]\footnotesize
+\item Chen, S. F. and Goodman, J. (1999). An empirical study of smoothing techniques for language modeling. Computer Speech \& Language 13(4).
+\item Chung, H. W. et al. (2022). Scaling instruction-finetuned language models. arXiv:2210.11416. (FLAN-T5; model google/flan-t5-base, Apache-2.0)
+\item Clark, K., Luong, M.-T., Le, Q. V. and Manning, C. D. (2020). ELECTRA: Pre-training text encoders as discriminators rather than generators. ICLR. (model google/electra-small-discriminator, Apache-2.0)
+\item Das, S. and Chen, M. (2001). Yahoo! for Amazon: Extracting market sentiment from stock message boards. APFA.
+\item Dixon, L., Li, J., Sorensen, J., Thain, N. and Vasserman, L. (2018). Measuring and mitigating unintended bias in text classification. AIES.
+\item Hochreiter, S. and Schmidhuber, J. (1997). Long short-term memory. Neural Computation 9(8).
+\item Hutto, C. J. and Gilbert, E. (2014). VADER: A parsimonious rule-based model for sentiment analysis of social media text. ICWSM. (lexicon, MIT)
+\item Jurafsky, D. and Martin, J. H. (2025). Speech and Language Processing, 3rd ed. draft. (n-gram models, Kneser-Ney, evaluation)
+\item Kneser, R. and Ney, H. (1995). Improved backing-off for m-gram language modeling. ICASSP.
+\item Lewis, P. et al. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. NeurIPS.
+\item McAuley, J. and Leskovec, J. (2013). Hidden factors and hidden topics: understanding rating dimensions with review text. RecSys.
+\item Mitchell, M. et al. (2019). Model cards for model reporting. FAT*.
+\item Pang, B., Lee, L. and Vaithyanathan, S. (2002). Thumbs up? Sentiment classification using machine learning techniques. EMNLP.
+\item Pennington, J., Socher, R. and Manning, C. D. (2014). GloVe: Global vectors for word representation. EMNLP. (vectors via sentence-transformers/average\_word\_embeddings\_glove.6B.300d, PDDL)
+\item Zhang, X., Zhao, J. and LeCun, Y. (2015). Character-level convolutional networks for text classification. NeurIPS. (Amazon Review Polarity; https://huggingface.co/datasets/fancyzhx/amazon\_polarity)
+\item Software: Python, NLTK (Bird et al., 2009), spaCy en\_core\_web\_sm (MIT), scikit-learn (Pedregosa et al., 2011), PyTorch (Paszke et al., 2019), Hugging Face Transformers (Wolf et al., 2020), pandas, NumPy, SciPy, matplotlib.
+\end{enumerate}
+\textbf{Acknowledgement of AI assistance.} An AI assistant (Claude, Anthropic) was used to help structure the code, draft parts of this report and the slides, and suggest analyses. All numbers in this report were produced by running the submitted notebook and are recomputed by evaluate.py; the RAG questions, gold labels and manual faithfulness verdicts were checked by reading the reviews. The student takes responsibility for the content and can explain every component in the viva.
+
+\textbf{Code and data availability.} Notebook, modules, requirements, output files and sampling instructions are in the submission ZIP (README.md).
+
+\clearpage\appendix
+\section{Requirement coverage matrix}
+Every deliverable and minimum-content item of the CCP brief, with the place where it is met.
+
+\begin{table}[H]\centering\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}p{2.4cm}}
+\toprule
+\textbf{CCP requirement} & \textbf{Where} & \textbf{Status} \\ \midrule
+Notebook runs end-to-end, fixed seeds, requirements list & Notebook (.ipynb), requirements.txt; section 4 & Done (29 min, reproduced exactly) \\
+Preprocessing: tokenisation, normalisation, regex, stemming/lemmatisation + justification + example & Section 3.1, Tables \ref{tab:pre}-\ref{tab:nbpipe} & Done \\
+Lexicon classifier with POS (adjectives) and negation; mixed/neutral treatment stated & Sections 1.2, 3.3; Table \ref{tab:abl} & Done \\
+TF-IDF + Naive Bayes; BoW vs TF-IDF vs embeddings & Sections 3.2-3.3, Tables \ref{tab:nbpipe}, \ref{tab:rep} & Done \\
+LSTM with GloVe embeddings; nearest words for $\geq$ 5 sentiment words & Sections 3.2-3.3, Table \ref{tab:nn} (8 words) & Done \\
+Fine-tuned Hugging Face transformer (name, version, licence); LSTM $\rightarrow$ attention justified & Section 3.3, Table \ref{tab:res} & Done \\
+Metrics: accuracy, P/R/F1 per class and macro, confusion matrices; mean of 3 seeds & Section 5.1, Table \ref{tab:test}, Figure \ref{fig:cm} & Done \\
+N-gram LM perplexity on validation and test (same vocab/smoothing/tokens); predefined slice; no assumed shift & Section 6.1, Tables \ref{tab:lm}-\ref{tab:lmslice}, Figure \ref{fig:ppl} & Done \\
+RAG: TF-IDF + embedding retrievers; generator answers only from retrieved reviews, cites IDs, abstains & Sections 3.5, 5.2-5.3 & Done \\
+20 evaluation questions (5 unanswerable) with gold IDs, separate from tuning questions; k = 5 comparison & Section 3.5, 5.2; data/rag\_questions.json & Done \\
+Claim support and abstention reported & Section 5.3, Tables \ref{tab:qa}-\ref{tab:qaex}; data/manual\_faithfulness.json & Done \\
+Privacy filter (regex + NER) on inputs and outputs; $\geq$ 10 synthetic examples; detected/missed; output leak check & Sections 3.6, 7.3, Table \ref{tab:priv}; privacy\_tests.csv & Done (27 identifiers) \\
+Categorised error analysis with examples & Section 6.3, Table \ref{tab:err} & Done \\
+At least two ablations & Section 6.4, Table \ref{tab:abl} (9 ablations) & Done \\
+Per-slice results; identity-term bias probe & Sections 6.2, 7.2, Tables \ref{tab:slices}, \ref{tab:bias} & Done \\
+Provenance and licence, copyright, safety, usability, stakeholder trade-offs & Sections 2, 7.1, 7.4-7.6, Table \ref{tab:tradeoff} & Done \\
+One-page model card with limitations and recommended use & Section 7.7, Table \ref{tab:card}; report/Model\_Card.md & Done \\
+predictions.csv, retrieval.csv, answers.json, qa\_eval.json, split\_ids.csv in required formats; evaluation code & outputs/, evaluate.py & Done (0 problems) \\
+Report sections 1-10, contribution table, AI-assistance acknowledgement & Sections 1-10 & Done \\
+Slides, README, live demo functions & slides/, README.md, notebook (demo(), ask()) & Done \\
+\bottomrule\end{tabularx}
+\caption{Coverage of the CCP deliverables (section 3 of the brief) and minimum technical content (section D).}
+\end{table}
+\end{document}
