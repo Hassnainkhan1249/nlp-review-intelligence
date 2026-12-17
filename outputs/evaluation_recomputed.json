@@ -1,0 +1,296 @@
+{
+ "split_sizes": {
+  "train": 3200,
+  "validation": 400,
+  "test": 400
+ },
+ "split_overlap": {
+  "train&validation": 0,
+  "train&test": 0,
+  "validation&test": 0
+ },
+ "classification_mean": {
+  "bilstm_glove": {
+   "accuracy": 0.865833,
+   "precision_negative": 0.869309,
+   "recall_negative": 0.861667,
+   "f1_negative": 0.864977,
+   "precision_positive": 0.864073,
+   "recall_positive": 0.87,
+   "f1_positive": 0.866532,
+   "macro_precision": 0.866691,
+   "macro_recall": 0.865833,
+   "macro_f1": 0.865754
+  },
+  "electra_small_finetuned": {
+   "accuracy": 0.91,
+   "precision_negative": 0.911548,
+   "recall_negative": 0.908333,
+   "f1_negative": 0.909882,
+   "precision_positive": 0.90866,
+   "recall_positive": 0.911667,
+   "f1_positive": 0.910107,
+   "macro_precision": 0.910104,
+   "macro_recall": 0.91,
+   "macro_f1": 0.909995
+  },
+  "lexicon_pos_negation": {
+   "accuracy": 0.7725,
+   "precision_negative": 0.881119,
+   "recall_negative": 0.63,
+   "f1_negative": 0.734694,
+   "precision_positive": 0.712062,
+   "recall_positive": 0.915,
+   "f1_positive": 0.800875,
+   "macro_precision": 0.796591,
+   "macro_recall": 0.7725,
+   "macro_f1": 0.767785
+  },
+  "tfidf_naive_bayes": {
+   "accuracy": 0.845,
+   "precision_negative": 0.831731,
+   "recall_negative": 0.865,
+   "f1_negative": 0.848039,
+   "precision_positive": 0.859375,
+   "recall_positive": 0.825,
+   "f1_positive": 0.841837,
+   "macro_precision": 0.845553,
+   "macro_recall": 0.845,
+   "macro_f1": 0.844938
+  }
+ },
+ "classification_std": {
+  "bilstm_glove": {
+   "accuracy": 0.011273,
+   "precision_negative": 0.010286,
+   "recall_negative": 0.040415,
+   "f1_negative": 0.015176,
+   "precision_positive": 0.03273,
+   "recall_positive": 0.018028,
+   "f1_positive": 0.007408,
+   "macro_precision": 0.011261,
+   "macro_recall": 0.011273,
+   "macro_f1": 0.011289
+  },
+  "electra_small_finetuned": {
+   "accuracy": 0.0075,
+   "precision_negative": 0.01468,
+   "recall_negative": 0.005774,
+   "f1_negative": 0.006874,
+   "precision_positive": 0.004948,
+   "recall_positive": 0.016073,
+   "f1_positive": 0.008146,
+   "macro_precision": 0.007626,
+   "macro_recall": 0.0075,
+   "macro_f1": 0.007494
+  },
+  "lexicon_pos_negation": {
+   "accuracy": 0.0,
+   "precision_negative": 0.0,
+   "recall_negative": 0.0,
+   "f1_negative": 0.0,
+   "precision_positive": 0.0,
+   "recall_positive": 0.0,
+   "f1_positive": 0.0,
+   "macro_precision": 0.0,
+   "macro_recall": 0.0,
+   "macro_f1": 0.0
+  },
+  "tfidf_naive_bayes": {
+   "accuracy": 0.0,
+   "precision_negative": 0.0,
+   "recall_negative": 0.0,
+   "f1_negative": 0.0,
+   "precision_positive": 0.0,
+   "recall_positive": 0.0,
+   "f1_positive": 0.0,
+   "macro_precision": 0.0,
+   "macro_recall": 0.0,
+   "macro_f1": 0.0
+  }
+ },
+ "classification_per_seed": [
+  {
+   "model": "bilstm_glove",
+   "seed": 42,
+   "accuracy": 0.855,
+   "precision_negative": 0.87766,
+   "recall_negative": 0.825,
+   "f1_negative": 0.850515,
+   "precision_positive": 0.834906,
+   "recall_positive": 0.885,
+   "f1_positive": 0.859223,
+   "macro_precision": 0.856283,
+   "macro_recall": 0.855,
+   "macro_f1": 0.854869
+  },
+  {
+   "model": "bilstm_glove",
+   "seed": 43,
+   "accuracy": 0.8775,
+   "precision_negative": 0.85782,
+   "recall_negative": 0.905,
+   "f1_negative": 0.880779,
+   "precision_positive": 0.899471,
+   "recall_positive": 0.85,
+   "f1_positive": 0.874036,
+   "macro_precision": 0.878645,
+   "macro_recall": 0.8775,
+   "macro_f1": 0.877407
+  },
+  {
+   "model": "bilstm_glove",
+   "seed": 44,
+   "accuracy": 0.865,
+   "precision_negative": 0.872449,
+   "recall_negative": 0.855,
+   "f1_negative": 0.863636,
+   "precision_positive": 0.857843,
+   "recall_positive": 0.875,
+   "f1_positive": 0.866337,
+   "macro_precision": 0.865146,
+   "macro_recall": 0.865,
+   "macro_f1": 0.864986
+  },
+  {
+   "model": "electra_small_finetuned",
+   "seed": 42,
+   "accuracy": 0.9175,
+   "precision_negative": 0.928205,
+   "recall_negative": 0.905,
+   "f1_negative": 0.916456,
+   "precision_positive": 0.907317,
+   "recall_positive": 0.93,
+   "f1_positive": 0.918519,
+   "macro_precision": 0.917761,
+   "macro_recall": 0.9175,
+   "macro_f1": 0.917487
+  },
+  {
+   "model": "electra_small_finetuned",
+   "seed": 43,
+   "accuracy": 0.9025,
+   "precision_negative": 0.900498,
+   "recall_negative": 0.905,
+   "f1_negative": 0.902743,
+   "precision_positive": 0.904523,
+   "recall_positive": 0.9,
+   "f1_positive": 0.902256,
+   "macro_precision": 0.90251,
+   "macro_recall": 0.9025,
+   "macro_f1": 0.902499
+  },
+  {
+   "model": "electra_small_finetuned",
+   "seed": 44,
+   "accuracy": 0.91,
+   "precision_negative": 0.905941,
+   "recall_negative": 0.915,
+   "f1_negative": 0.910448,
+   "precision_positive": 0.914141,
+   "recall_positive": 0.905,
+   "f1_positive": 0.909548,
+   "macro_precision": 0.910041,
+   "macro_recall": 0.91,
+   "macro_f1": 0.909998
+  },
+  {
+   "model": "lexicon_pos_negation",
+   "seed": 42,
+   "accuracy": 0.7725,
+   "precision_negative": 0.881119,
+   "recall_negative": 0.63,
+   "f1_negative": 0.734694,
+   "precision_positive": 0.712062,
+   "recall_positive": 0.915,
+   "f1_positive": 0.800875,
+   "macro_precision": 0.796591,
+   "macro_recall": 0.7725,
+   "macro_f1": 0.767785
+  },
+  {
+   "model": "tfidf_naive_bayes",
+   "seed": 42,
+   "accuracy": 0.845,
+   "precision_negative": 0.831731,
+   "recall_negative": 0.865,
+   "f1_negative": 0.848039,
+   "precision_positive": 0.859375,
+   "recall_positive": 0.825,
+   "f1_positive": 0.841837,
+   "macro_precision": 0.845553,
+   "macro_recall": 0.845,
+   "macro_f1": 0.844938
+  }
+ ],
+ "n_questions": {
+  "answerable": 15,
+  "unanswerable": 5
+ },
+ "retrieval": {
+  "embedding": {
+   "hit_rate@5": 0.9333333333333333,
+   "mrr@5": 0.8222222222222222,
+   "recall@5": 0.4655555555555555,
+   "precision@5": 0.5333333333333333,
+   "k": 5
+  },
+  "tfidf": {
+   "hit_rate@5": 1.0,
+   "mrr@5": 0.9,
+   "recall@5": 0.4815079365079365,
+   "precision@5": 0.49333333333333335,
+   "k": 5
+  }
+ },
+ "qa": {
+  "answered_answerable": 12,
+  "abstained_answerable": 3,
+  "abstained_unanswerable": 5,
+  "n_unanswerable": 5,
+  "abstention_accuracy_unanswerable": 1.0,
+  "coverage_answerable": 0.8,
+  "citations_total": 23,
+  "citations_not_in_index": 0,
+  "answered_without_citation": [],
+  "answers_citing_a_gold_review": 0.9166666666666666
+ },
+ "privacy": {
+  "detected": 25,
+  "total": 27,
+  "by_type": {
+   "ADDRESS": {
+    "sum": 1,
+    "count": 1
+   },
+   "CARD": {
+    "sum": 1,
+    "count": 1
+   },
+   "EMAIL": {
+    "sum": 5,
+    "count": 5
+   },
+   "HANDLE": {
+    "sum": 1,
+    "count": 1
+   },
+   "PERSON": {
+    "sum": 11,
+    "count": 13
+   },
+   "PHONE": {
+    "sum": 6,
+    "count": 6
+   }
+  },
+  "planted_identifiers_found_in_answers": []
+ },
+ "manual_faithfulness": {
+  "supported": 8,
+  "partially supported": 3,
+  "not supported": 1,
+  "judged_answers": 12
+ },
+ "problems": []
+}

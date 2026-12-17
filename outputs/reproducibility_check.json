@@ -1,0 +1,33 @@
+{
+ "prediction_rows": 3200,
+ "identical_predictions": 3200,
+ "macro_f1": {
+  "bilstm_glove": {
+   "run_a": 86.58,
+   "run_b": 86.58,
+   "abs_diff_pp": 0.0
+  },
+  "electra_small_finetuned": {
+   "run_a": 91.0,
+   "run_b": 91.0,
+   "abs_diff_pp": 0.0
+  },
+  "lexicon_pos_negation": {
+   "run_a": 76.78,
+   "run_b": 76.78,
+   "abs_diff_pp": 0.0
+  },
+  "tfidf_naive_bayes": {
+   "run_a": 84.49,
+   "run_b": 84.49,
+   "abs_diff_pp": 0.0
+  }
+ },
+ "retrieval_identical": true,
+ "answers_identical": true,
+ "split_ids_identical": true,
+ "runtime_minutes": {
+  "run_a": 29.01,
+  "run_b": 28.74
+ }
+}

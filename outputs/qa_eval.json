@@ -1,0 +1,220 @@
+[
+ {
+  "question_id": "Q01",
+  "question": "Do printer owners complain that their printer uses up ink too quickly?",
+  "answerable": true,
+  "gold_review_ids": [
+   "amzpol_test_075509",
+   "amzpol_test_135578",
+   "amzpol_test_153865",
+   "amzpol_test_167145",
+   "amzpol_test_362493"
+  ]
+ },
+ {
+  "question_id": "Q02",
+  "question": "Does the thermal carafe of the coffee maker keep the coffee warm?",
+  "answerable": true,
+  "gold_review_ids": [
+   "amzpol_test_029186",
+   "amzpol_test_050682"
+  ]
+ },
+ {
+  "question_id": "Q03",
+  "question": "What problems do readers report with the Kindle editions of books?",
+  "answerable": true,
+  "gold_review_ids": [
+   "amzpol_test_012371",
+   "amzpol_test_062922",
+   "amzpol_test_063197",
+   "amzpol_test_221489",
+   "amzpol_test_280791"
+  ]
+ },
+ {
+  "question_id": "Q04",
+  "question": "What do owners think of the Kindle e-reader device itself?",
+  "answerable": true,
+  "gold_review_ids": [
+   "amzpol_test_110047",
+   "amzpol_test_110055",
+   "amzpol_test_110176",
+   "amzpol_test_245917"
+  ]
+ },
+ {
+  "question_id": "Q05",
+  "question": "Do the dog toys survive dogs that are heavy chewers?",
+  "answerable": true,
+  "gold_review_ids": [
+   "amzpol_test_040138",
+   "amzpol_test_153645",
+   "amzpol_test_240373",
+   "amzpol_test_076428",
+   "amzpol_test_219067",
+   "amzpol_test_332517"
+  ]
+ },
+ {
+  "question_id": "Q06",
+  "question": "What complaints do reviewers have about their vacuum cleaners?",
+  "answerable": true,
+  "gold_review_ids": [
+   "amzpol_test_000219",
+   "amzpol_test_226057",
+   "amzpol_test_353787",
+   "amzpol_test_358496",
+   "amzpol_test_203308",
+   "amzpol_test_259957"
+  ]
+ },
+ {
+  "question_id": "Q07",
+  "question": "What do buyers say about the quality and sharpness of the knives they bought?",
+  "answerable": true,
+  "gold_review_ids": [
+   "amzpol_test_085855",
+   "amzpol_test_183592",
+   "amzpol_test_284805",
+   "amzpol_test_359164",
+   "amzpol_test_383177",
+   "amzpol_test_384272",
+   "amzpol_test_364293"
+  ]
+ },
+ {
+  "question_id": "Q08",
+  "question": "Do the coffee makers stop working or develop faults after some months of use?",
+  "answerable": true,
+  "gold_review_ids": [
+   "amzpol_test_121258",
+   "amzpol_test_121271",
+   "amzpol_test_292028",
+   "amzpol_test_290589"
+  ]
+ },
+ {
+  "question_id": "Q09",
+  "question": "Are the shoes comfortable, and do they hold up over time?",
+  "answerable": true,
+  "gold_review_ids": [
+   "amzpol_test_050523",
+   "amzpol_test_062233",
+   "amzpol_test_092038",
+   "amzpol_test_113327",
+   "amzpol_test_218604",
+   "amzpol_test_230496",
+   "amzpol_test_280067",
+   "amzpol_test_351252"
+  ]
+ },
+ {
+  "question_id": "Q10",
+  "question": "Are the cookbook recipes simple enough for an ordinary home cook?",
+  "answerable": true,
+  "gold_review_ids": [
+   "amzpol_test_209346",
+   "amzpol_test_095181",
+   "amzpol_test_116309",
+   "amzpol_test_214767",
+   "amzpol_test_252084",
+   "amzpol_test_015631",
+   "amzpol_test_027488",
+   "amzpol_test_348259"
+  ]
+ },
+ {
+  "question_id": "Q11",
+  "question": "What defects did buyers experience with their LCD televisions?",
+  "answerable": true,
+  "gold_review_ids": [
+   "amzpol_test_081965",
+   "amzpol_test_087203",
+   "amzpol_test_128628"
+  ]
+ },
+ {
+  "question_id": "Q12",
+  "question": "How is the picture quality of the DVD and Blu-ray movie releases?",
+  "answerable": true,
+  "gold_review_ids": [
+   "amzpol_test_128685",
+   "amzpol_test_148168",
+   "amzpol_test_158282",
+   "amzpol_test_049004",
+   "amzpol_test_107730",
+   "amzpol_test_003675",
+   "amzpol_test_058401",
+   "amzpol_test_015896"
+  ]
+ },
+ {
+  "question_id": "Q13",
+  "question": "Did customers actually receive the magazine issues they paid for with their subscription?",
+  "answerable": true,
+  "gold_review_ids": [
+   "amzpol_test_059605",
+   "amzpol_test_060066",
+   "amzpol_test_117623",
+   "amzpol_test_244708",
+   "amzpol_test_059995"
+  ]
+ },
+ {
+  "question_id": "Q14",
+  "question": "Did fragile items survive the shipping, or did they arrive broken?",
+  "answerable": true,
+  "gold_review_ids": [
+   "amzpol_test_043940",
+   "amzpol_test_146745",
+   "amzpol_test_126166",
+   "amzpol_test_225565",
+   "amzpol_test_234130"
+  ]
+ },
+ {
+  "question_id": "Q15",
+  "question": "How good is the sound of the speakers people bought?",
+  "answerable": true,
+  "gold_review_ids": [
+   "amzpol_test_084684",
+   "amzpol_test_287153",
+   "amzpol_test_288662",
+   "amzpol_test_341748",
+   "amzpol_test_225170",
+   "amzpol_test_103037",
+   "amzpol_test_150379"
+  ]
+ },
+ {
+  "question_id": "Q16",
+  "question": "How long does the battery last on the Apple Watch Series 9?",
+  "answerable": false,
+  "gold_review_ids": []
+ },
+ {
+  "question_id": "Q17",
+  "question": "What do guests say about the breakfast buffet at the hotel in Islamabad?",
+  "answerable": false,
+  "gold_review_ids": []
+ },
+ {
+  "question_id": "Q18",
+  "question": "Is the ChatGPT Plus subscription worth its monthly price?",
+  "answerable": false,
+  "gold_review_ids": []
+ },
+ {
+  "question_id": "Q19",
+  "question": "Is the Tesla Model 3 home wall charger easy to install?",
+  "answerable": false,
+  "gold_review_ids": []
+ },
+ {
+  "question_id": "Q20",
+  "question": "How polite are Careem ride-hailing drivers in Lahore?",
+  "answerable": false,
+  "gold_review_ids": []
+ }
+]

@@ -1,0 +1,28 @@
+case,type,identifier,detected,output
+0,PERSON,Ayesha Siddiqui,True,My name is [NAME] and the blender broke after a week.
+1,EMAIL,ayesha.s92@example.com,True,Contact me at [EMAIL] if you want the receipt.
+2,PHONE,+92 300 1234567,True,"Call the seller on [PHONE] , he never answers."
+3,PERSON,John Carter,True,[NAME] from support was rude; his number is [PHONE] .
+3,PHONE,(555) 123-4567,True,[NAME] from support was rude; his number is [PHONE] .
+4,PERSON,Bilal Ahmed,True,I gave this to my friend [NAME] for his birthday and he loved it.
+5,EMAIL,maria.gonzalez@mailbox.org,True,[NAME] [EMAIL] for the warranty claim form.
+6,PHONE,0333-7654321,True,Text [PHONE] to reach the shop owner Imran.
+6,PERSON,Imran,False,Text [PHONE] to reach the shop owner Imran.
+7,PERSON,Sarah Johnson,True,"[NAME] recommended it, and [NAME] is never wrong about headphones."
+7,PERSON,Sarah,True,"[NAME] recommended it, and [NAME] is never wrong about headphones."
+8,ADDRESS,42 Maple Street,True,"Ship it to [ADDRESS] , my phone is [PHONE] ."
+8,PHONE,020 7946 0958,True,"Ship it to [ADDRESS] , my phone is [PHONE] ."
+9,HANDLE,@gadget_guru_99,True,"Follow me [HANDLE] for more reviews, or mail [EMAIL] ."
+9,EMAIL,g.guru@test.co.uk,True,"Follow me [HANDLE] for more reviews, or mail [EMAIL] ."
+10,PERSON,Daniel Okafor,True,"The courier, Mr. [NAME], left the box in the rain."
+11,CARD,4111 1111 1111 1111,True,My card [CARD] was charged twice!
+12,PERSON,Fatima Noor,True,[NAME] and her husband [NAME] returned it the same day.
+12,PERSON,Usman,True,[NAME] and her husband [NAME] returned it the same day.
+13,EMAIL,priya_k@example.net,True,Reach the author at [EMAIL] or [PHONE] .
+13,PHONE,+44 7700 900123,True,Reach the author at [EMAIL] or [PHONE] .
+14,PERSON,Liam O'Brien,True,"Great kettle. Signed, [NAME], Dublin."
+15,PERSON,zain khan,True,my nephew [NAME] says the game is too easy
+16,PERSON,Mehwish,False,"Ask for Mehwish at the counter, [PHONE] , she will help."
+16,PHONE,051-2345678,True,"Ask for Mehwish at the counter, [PHONE] , she will help."
+17,PERSON,Chen Wei,True,"Order placed by [NAME], contact [EMAIL] ."
+17,EMAIL,chen.wei@sample.cn,True,"Order placed by [NAME], contact [EMAIL] ."
