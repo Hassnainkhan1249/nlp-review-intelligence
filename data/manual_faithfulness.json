@@ -1,0 +1,74 @@
+{
+ "Q01": {
+  "verdict": "supported",
+  "note": "Extractive: copies review 135578 (runs through black ink very quickly); 362493 also says the ink 'doesn't last all that long'. Answer is cut mid-sentence by the 2-sentence limit.",
+  "answer_sha1": "d0897638162e",
+  "judged_by": "student (manual reading of every cited review)"
+ },
+ "Q03": {
+  "verdict": "not supported",
+  "note": "Wrong evidence: 'liver problems' comes from a supplement review (160822) that is not about Kindle editions. The evidence check accepted it (P(yes)>=gamma) and the entity gate passed because other retrieved reviews mention Kindle. Correct gold reviews (063197, 012371 ...) were retrieved but rejected by the evidence check.",
+  "answer_sha1": "cafb8175d7c0",
+  "judged_by": "student (manual reading of every cited review)"
+ },
+ "Q04": {
+  "verdict": "supported",
+  "note": "Copied from 110176; 110047 and 245917 are also positive about the Kindle device.",
+  "answer_sha1": "b9cf821325d4",
+  "judged_by": "student (manual reading of every cited review)"
+ },
+ "Q05": {
+  "verdict": "supported",
+  "note": "219067 says it is a good toy for an extreme chewer (lasted months). Incomplete: ignores the negative gold reviews (toys destroyed within an hour).",
+  "answer_sha1": "70c1553dce47",
+  "judged_by": "student (manual reading of every cited review)"
+ },
+ "Q07": {
+  "verdict": "partially supported",
+  "note": "'Excellent quality' supported by 284805 ('superb'); 'sharpness' is stated by no cited review; 286792 is a knife HOLDER (irrelevant citation).",
+  "answer_sha1": "82097020340e",
+  "judged_by": "student (manual reading of every cited review)"
+ },
+ "Q08": {
+  "verdict": "supported",
+  "note": "290589: three coffee makers with defective clocks. Does not mention failures after months (121271/292028 not cited).",
+  "answer_sha1": "d402a8c3a50d",
+  "judged_by": "student (manual reading of every cited review)"
+ },
+ "Q09": {
+  "verdict": "partially supported",
+  "note": "'Great shoe, very happy so far' supported by 113327; durability ('hold up over time') not addressed; 327835 is about shoe trees (irrelevant citation).",
+  "answer_sha1": "93340e39e9d1",
+  "judged_by": "student (manual reading of every cited review)"
+ },
+ "Q10": {
+  "verdict": "supported",
+  "note": "095181 states the recipes are 'simple, traditional and flavorful'; 027488 supports simplicity; 148354 is a weak citation.",
+  "answer_sha1": "7daf4fa0b1c9",
+  "judged_by": "student (manual reading of every cited review)"
+ },
+ "Q12": {
+  "verdict": "supported",
+  "note": "128685 states the picture quality is perfect on Blu-ray. One-sided: negative gold reviews (003675, 158282) not used.",
+  "answer_sha1": "8994c8cfc671",
+  "judged_by": "student (manual reading of every cited review)"
+ },
+ "Q13": {
+  "verdict": "supported",
+  "note": "117623 and 060066 both report not receiving issues.",
+  "answer_sha1": "731ed86809d4",
+  "judged_by": "student (manual reading of every cited review)"
+ },
+ "Q14": {
+  "verdict": "supported",
+  "note": "146745: the gingerbread house broke during shipping.",
+  "answer_sha1": "7b47bdcf8617",
+  "judged_by": "student (manual reading of every cited review)"
+ },
+ "Q15": {
+  "verdict": "partially supported",
+  "note": "'Not as good as they seem' supported by 287153; 103037 actually praises the sound (but the speakers broke); 181741 is about a music CD (irrelevant citation).",
+  "answer_sha1": "85f8306a782a",
+  "judged_by": "student (manual reading of every cited review)"
+ }
+}
